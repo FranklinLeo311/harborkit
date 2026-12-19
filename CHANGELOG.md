@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2
+
+- More npm search keywords (the 0.1.1 list was cut short).
+
+## 0.1.1
+
+- Documentation site is live at https://harborkit.vercel.app, with its own page for each component and guide (titles, descriptions, sitemap and share pictures for search engines and links).
+- The npm page links to the documentation, the GitHub repository and the issue tracker; more search keywords.
+- The docs header shows the version from `package.json`.
+
 ## 0.1.0
 
 First version.

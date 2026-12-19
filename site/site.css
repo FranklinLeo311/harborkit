@@ -273,3 +273,8 @@ table.api td:nth-child(4) code { color: light-dark(#8b2fc9, #d2a8ff); }
 .hero .pill { display: inline-block; animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards, glow 3.2s ease-in-out 1s infinite; }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hk-accent) 12%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .hero::before, .hero > *, .hero .pill { animation: none; } .feat:hover, .gcard:hover, .ocard:hover, .bars:hover { transform: none; } }
+
+/* Static page text for search engines (scripts/seo.mjs); the app removes it when it starts. */
+.seo { max-width: 860px; margin: 0 auto; padding: 24px 20px; font: 15px/1.6 system-ui, sans-serif; }
+.seo pre { overflow: auto; padding: 10px; background: #f4f6f5; border-radius: 6px; }
+.seo table { border-collapse: collapse; } .seo td, .seo th { border: 1px solid #dde3e0; padding: 4px 8px; text-align: start; }

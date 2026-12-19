@@ -17,13 +17,20 @@ const $ = <T = any>(q: string) => document.querySelector(q) as T;
 
 // ---- shell -------------------------------------------------------------------
 const NAV_LINKS = [['Docs', '#/docs/getting-started', 'docs'], ['Components', '#/components', 'components'], ['Theming', '#/docs/theming', 'theming'], ['Playground', '#/playground', 'playground']];
+// Search engines get static pages at /components/<id> (scripts/seo.mjs); the app itself routes on the hash.
+// Opened at such a path, switch to the same page's hash route and drop the static copy.
+{
+  const p = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  if (!location.hash && /^\/(components|docs|playground)(\/|$)/.test(p)) history.replaceState(null, '', '/#' + p + location.search);
+  document.getElementById('seo')?.remove();
+}
 const shell = document.createElement('template');
 shell.innerHTML = `<header class="top">
   <hk-button id="site-menu" class="burger" variant="plain" icon="menu" label="Menu"></hk-button>
   <a class="logo" href="#/" aria-label="HarborKit home"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--hk-accent)"/><path d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9z" fill="var(--hk-on-accent)"/><path d="M17 17h6v6h-6z" fill="var(--hk-on-accent)" opacity=".55"/></svg><span>HarborKit</span></a>
   <div class="search"><hk-select id="site-search" searchable placeholder="Search" aria-label="Search components and guides" size="sm"></hk-select><kbd class="sk" aria-hidden="true">Ctrl K</kbd></div>
   <nav class="links" aria-label="Sections">${NAV_LINKS.map(([t, href, k]) => `<a href="${href}" data-k="${k}">${t}</a>`).join('')}</nav>
-  <span class="ver" title="Version">0.1.0</span>
+  <span class="ver" title="Version">${__HK_VERSION__}</span>
   <hk-tooltip text="Dark mode" side="bottom"><hk-button id="site-mode" variant="plain" icon="moon" label="Dark mode" pressed="false"></hk-button></hk-tooltip>
   <hk-tooltip text="Right to left" side="bottom"><hk-button id="site-dir" variant="plain" icon="globe" label="Right to left" pressed="false"></hk-button></hk-tooltip>
 </header>
@@ -116,7 +123,7 @@ function route() {
   if (!page) { page = document.createElement('div'); page.innerHTML = `<hk-result code="404" tone="info" heading="This page is not here">It may have moved. Search above, or start from the home page.<hk-button slot="actions" href="#/">Home</hk-button><hk-button slot="actions" variant="outline" href="#/components">All components</hk-button></hk-result>`; title = 'Not found'; kind = 'wide'; list.length = 0; }
   document.body.dataset.kind = kind;
   main.replaceChildren(page); enter(page);
-  document.title = title === 'HarborKit' ? 'HarborKit: UI components for every framework' : `${title} · HarborKit`;
+  document.title = title === 'HarborKit' ? 'HarborKit: free UI component library for React, Vue, Angular and HTML' : `${title} · HarborKit`;
   toc.items = list; toc.label = list.length ? 'On this page' : '';
   for (const n of navs) n.value = key;
   document.querySelectorAll('.links a').forEach(a => { const k = (a as HTMLElement).dataset.k; const on = k === 'playground' ? kind === 'play' : k === 'theming' ? key === 'docs/theming' : k === 'docs' ? parts[0] === 'docs' && key !== 'docs/theming' : parts[0] === 'components'; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

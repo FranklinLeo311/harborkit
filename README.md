@@ -1,4 +1,10 @@
-# HarborKit
+# HarborKit: free UI component library for React, Vue, Angular and HTML
+
+[![npm](https://img.shields.io/npm/v/harborkit.svg)](https://www.npmjs.com/package/harborkit)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-1d6b57.svg)](LICENSE)
+[![docs](https://img.shields.io/badge/docs-harborkit.vercel.app-1d6b57.svg)](https://harborkit.vercel.app)
+
+**[Documentation and live examples](https://harborkit.vercel.app)** · [All components](https://harborkit.vercel.app/components) · [Playground](https://harborkit.vercel.app/playground) · [GitHub](https://github.com/FranklinLeo311/harborkit) · [npm](https://www.npmjs.com/package/harborkit)
 
 Free, MIT-licensed UI components: 80 elements and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
 
@@ -9,7 +15,7 @@ They are standard web components, so they work in React, Vue, Angular, Svelte an
 **Any page, no build step**
 
 ```html
-<script src="harborkit.js"></script>            <!-- from the package's dist folder or a CDN -->
+<script src="https://unpkg.com/harborkit/dist/harborkit.js"></script>   <!-- or dist/harborkit.js from the package -->
 
 <hk-input name="email" type="email" label="Email" required></hk-input>
 <hk-select name="roast" label="Roast"><option>Light</option><option>Dark</option></hk-select>
@@ -191,3 +197,7 @@ Arrows move; Shift extends; Ctrl jumps to the edge. Enter or F2 edits, Space sel
 ## Develop
 
 `npm run dev`, `npm test`, `npm run test:e2e`, `npm run build`, `npm run bench`. `bench/compare` times this grid against MUI X Data Grid Community (MIT) on the same 100,000 rows.
+
+## Maintainers
+
+How the package, the repository and the documentation site are published, step by step: [docs/NPM_PUBLISHING_GUIDE.md](docs/NPM_PUBLISHING_GUIDE.md).

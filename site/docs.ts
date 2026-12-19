@@ -32,7 +32,7 @@ export function home(): HTMLElement {
   const a = h('div', { class: 'home' });
   a.append(html(`<section class="hero">
     <p class="pill">Version ${VERSION} · MIT licence · no dependencies</p>
-    <h1 tabindex="-1">UI components for every framework</h1>
+    <h1 tabindex="-1">Free UI components for every framework</h1>
     <p class="lead">${count} components and a full data grid, written as standard web components. Use them in plain HTML, React, Vue, Angular, Svelte, or pages rendered by Python, .NET or Java. Small, fast with large data, and themed from one settings object.</p>
     <div class="cta"><hk-button size="lg" href="#/docs/getting-started" icon-end="right">Get started</hk-button><hk-button size="lg" variant="outline" href="#/components" icon="grid">Browse components</hk-button></div>
   </section>`));

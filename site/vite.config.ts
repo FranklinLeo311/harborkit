@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 // @ts-expect-error plain JavaScript build script
@@ -21,7 +22,9 @@ function api(): Plugin {
 
 export default defineConfig({
   root: here,
-  base: './',
+  // Absolute asset paths, so the static pages in sub-folders (scripts/seo.mjs) load the same files.
+  base: '/',
+  define: { __HK_VERSION__: JSON.stringify(JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version) },
   plugins: [api()],
   server: { port: 5193, strictPort: true },
   preview: { port: 5194, strictPort: true },
