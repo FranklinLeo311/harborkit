@@ -1,0 +1,15 @@
+node_modules
+dist
+demo-dist
+test-results
+playwright-report
+*.tgz
+bench/compare/dist
+tests/hosts/out
+site-dist
+tests/snippets
+shots
+.vercel
+*.log
+.env
+.env.*

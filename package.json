@@ -1,0 +1,178 @@
+{
+  "name": "harborkit",
+  "version": "0.1.0",
+  "description": "Fast, free, MIT UI components for every framework: 80 standard web components, React wrappers, and a full data grid. No dependencies.",
+  "license": "MIT",
+  "author": "Franklin",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./dist/ui/*",
+    "./dist/harborkit.js",
+    "./dist/harborkit-grid.js",
+    "./src/ui/*"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js",
+      "require": "./dist/ui/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/ui/react.d.ts",
+      "import": "./dist/ui/react.js",
+      "require": "./dist/ui/react.cjs"
+    },
+    "./grid": {
+      "types": "./dist/ui/grid.d.ts",
+      "import": "./dist/ui/grid.js"
+    },
+    "./grid/react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "require": "./dist/react/index.cjs"
+    },
+    "./native": {
+      "types": "./dist/native/index.d.ts",
+      "react-native": "./dist/native/index.js",
+      "import": "./dist/native/index.js",
+      "require": "./dist/native/index.cjs"
+    },
+    "./grid/core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js",
+      "require": "./dist/core/index.cjs"
+    },
+    "./display": {
+      "types": "./dist/ui/display.d.ts",
+      "import": "./dist/ui/display.js"
+    },
+    "./inputs": {
+      "types": "./dist/ui/inputs.d.ts",
+      "import": "./dist/ui/inputs.js"
+    },
+    "./choices": {
+      "types": "./dist/ui/choices.d.ts",
+      "import": "./dist/ui/choices.js"
+    },
+    "./select": {
+      "types": "./dist/ui/select.d.ts",
+      "import": "./dist/ui/select.js"
+    },
+    "./date": {
+      "types": "./dist/ui/date.d.ts",
+      "import": "./dist/ui/date.js"
+    },
+    "./overlays": {
+      "types": "./dist/ui/overlays.d.ts",
+      "import": "./dist/ui/overlays.js"
+    },
+    "./navigation": {
+      "types": "./dist/ui/navigation.d.ts",
+      "import": "./dist/ui/navigation.js"
+    },
+    "./appearance": {
+      "types": "./dist/ui/appearance.d.ts",
+      "import": "./dist/ui/appearance.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./harborkit.js": "./dist/harborkit.js",
+    "./harborkit-grid.js": "./dist/harborkit-grid.js",
+    "./package.json": "./package.json",
+    "./layout": {
+      "types": "./dist/ui/layout.d.ts",
+      "import": "./dist/ui/layout.js"
+    },
+    "./code": {
+      "types": "./dist/ui/code.d.ts",
+      "import": "./dist/ui/code.js"
+    },
+    "./data": {
+      "types": "./dist/ui/data.d.ts",
+      "import": "./dist/ui/data.js"
+    },
+    "./pickers": {
+      "types": "./dist/ui/pickers.d.ts",
+      "import": "./dist/ui/pickers.js"
+    },
+    "./form": {
+      "types": "./dist/ui/form.d.ts",
+      "import": "./dist/ui/form.js"
+    },
+    "./guide": {
+      "types": "./dist/ui/guide.d.ts",
+      "import": "./dist/ui/guide.js"
+    },
+    "./more": {
+      "types": "./dist/ui/more.d.ts",
+      "import": "./dist/ui/more.js"
+    }
+  },
+  "types": "./dist/ui/index.d.ts",
+  "keywords": [
+    "ui",
+    "components",
+    "web-components",
+    "custom-elements",
+    "react",
+    "vue",
+    "angular",
+    "svelte",
+    "design-system",
+    "data-grid",
+    "select",
+    "date-picker",
+    "dialog"
+  ],
+  "scripts": {
+    "dev": "vite demo --port 5190",
+    "build": "node scripts/build.mjs",
+    "build:demo": "vite build demo",
+    "site": "vite --config site/vite.config.ts",
+    "build:site": "node scripts/check-site.mjs && vite build --config site/vite.config.ts",
+    "check:site": "node scripts/check-site.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir tests/unit && node scripts/contrast.mjs",
+    "test:e2e": "playwright test",
+    "test:package": "node scripts/test-package.mjs",
+    "bench": "node bench/core.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@angular/compiler": "^22.3.4",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "preact": "^11.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "5.9",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  },
+  "jsdelivr": "./dist/harborkit.js",
+  "unpkg": "./dist/harborkit.js",
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

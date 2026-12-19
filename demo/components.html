@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HarborKit components</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./components.css">
+</head>
+<body>
+<header class="top"><strong>HarborKit</strong><hk-input id="find" type="search" size="sm" placeholder="Find a component" clearable aria-label="Find a component"></hk-input><span></span><a href="./index.html">Data grid demo</a><hk-button id="dir" size="sm" variant="outline">Right to left</hk-button><hk-button id="look" size="sm" variant="outline" icon="settings">Appearance</hk-button></header>
+<div class="cols">
+<nav id="nav" aria-label="Components"></nav>
+<main>
+<section id="buttons"><h2>Buttons</h2>
+  <div class="demo"><hk-button id="save">Save order</hk-button><hk-button variant="soft">Duplicate</hk-button><hk-button variant="outline">Preview</hk-button><hk-button variant="plain">Skip</hk-button><hk-button tone="danger" icon="trash">Delete</hk-button><hk-button disabled id="off">Disabled</hk-button><hk-button loading>Saving</hk-button></div>
+  <div class="demo"><hk-button size="sm">Small</hk-button><hk-button>Medium</hk-button><hk-button size="lg">Large</hk-button><hk-button variant="outline" icon="edit" label="Edit"></hk-button><hk-button variant="outline" icon-end="right" href="#forms">Go to forms</hk-button><hk-button-group><hk-button variant="outline" pressed="true">Day</hk-button><hk-button variant="outline" pressed="false">Week</hk-button><hk-button variant="outline" pressed="false">Month</hk-button></hk-button-group><hk-copy text="npm install harborkit" label="Copy install command"></hk-copy></div>
+</section>
+<section id="forms"><h2>Form</h2>
+  <form id="form" class="demo block"><hk-columns min="250">
+    <hk-input name="name" label="Contact name" placeholder="Ada Okafor" required></hk-input>
+    <hk-input name="email" type="email" label="Email" hint="We send the delivery note here" required><hk-icon slot="start" name="mail"></hk-icon></hk-input>
+    <hk-input name="secret" type="password" label="Password" value="espresso"></hk-input>
+    <hk-number name="kilos" label="Weight" value="12.5" min="1" max="60" step="0.5" unit="kg"></hk-number>
+    <hk-select name="roast" label="Roast" placeholder="Choose a roast"><option value="light">Light</option><option value="medium">Medium</option><option value="dark">Dark</option><option value="french" disabled>French (sold out)</option></hk-select>
+    <hk-date name="due" label="Delivery date" required clearable></hk-date>
+    <hk-textarea name="notes" label="Notes" maxlength="200" placeholder="Anything the driver should know"></hk-textarea>
+    <hk-radio-group name="ship" label="Shipping" value="van" options='[{"value":"van","label":"Our van"},{"value":"post","label":"Post"},{"value":"pickup","label":"Collect in person"}]'></hk-radio-group>
+  </hk-columns>
+  <hk-stack row wrap gap="20"><hk-checkbox name="terms" label="I agree to the terms" required></hk-checkbox><hk-switch name="news" label="Send me new harvests" checked></hk-switch><span class="grow"></span><hk-button type="reset" variant="outline">Reset</hk-button><hk-button type="submit">Place order</hk-button></hk-stack>
+  <output id="sent"></output></form>
+</section>
+<section id="select"><h2>Select and multi-select</h2>
+  <div class="demo block"><hk-columns min="250">
+    <hk-select id="multi" label="Origins" multiple searchable clearable max-tags="3" value='["ke","co"]' options='[{"value":"ke","label":"Kenya","group":"Africa"},{"value":"et","label":"Ethiopia","group":"Africa"},{"value":"rw","label":"Rwanda","group":"Africa"},{"value":"co","label":"Colombia","group":"Americas"},{"value":"br","label":"Brazil","group":"Americas"},{"value":"pe","label":"Peru","group":"Americas"},{"value":"id","label":"Indonesia","group":"Asia"}]'></hk-select>
+    <hk-select id="tags" label="Tags" multiple creatable placeholder="Type and press Enter" options='["Organic","Washed","Natural"]' hint="Add your own"></hk-select>
+    <hk-select id="huge" label="100,000 lots" searchable clearable placeholder="Search lots"></hk-select>
+    <hk-select id="remote" label="Search on a server" remote clearable placeholder="Type a name"></hk-select>
+  </hk-columns></div>
+</section>
+<section id="dates"><h2>Dates</h2>
+  <div class="demo block"><hk-columns min="250"><hk-date id="day" label="Roast date" value="2026-12-18" min="2026-12-05" max="2027-01-20" hint="5 Dec to 20 Jan"></hk-date><hk-date id="range" label="Report period" range clearable></hk-date><hk-date label="Auf Deutsch" locale="de" value="2026-12-24"></hk-date></hk-columns></div>
+</section>
+<section id="choices"><h2>Choices and sliders</h2>
+  <div class="demo block"><hk-columns min="250">
+    <hk-segmented id="seg" label="View" value="list" options='[{"value":"list","label":"List","icon":"menu"},{"value":"folder","label":"Folders","icon":"folder"}]'></hk-segmented><hk-rating id="rate" label="Cupping score" value="4"></hk-rating>
+    <hk-slider id="slide" label="Grind" value="35"></hk-slider><hk-slider id="span" label="Price range" range value="[20,65]" unit=" USD"></hk-slider>
+    <hk-color label="Bag colour" value="#a8482a" swatches='["#1d6b57","#a8482a","#27407a","#8a5200"]'></hk-color><hk-pin id="pin" label="Code from your phone"></hk-pin>
+    <hk-stack><hk-checkbox label="Select all" indeterminate></hk-checkbox><hk-checkbox label="Decaf" checked></hk-checkbox><hk-checkbox label="Sold out" disabled></hk-checkbox></hk-stack><hk-upload id="up" label="Lab report" accept=".pdf,image/*" multiple max-size="2000000" hint="PDF or image, up to 2 MB"></hk-upload>
+  </hk-columns></div>
+</section>
+<section id="overlays"><h2>Dialogs, menus and messages</h2>
+  <div class="demo"><hk-button id="ask" variant="outline">Open dialog</hk-button><hk-button id="side" variant="outline">Open drawer</hk-button><hk-button id="sure" variant="outline" tone="danger">Delete lot</hk-button><hk-button id="toast" variant="outline">Show toast</hk-button>
+    <hk-menu id="menu" items='[{"label":"Edit","icon":"edit","note":"E"},{"label":"Copy link","icon":"link"},{"label":"Archive","disabled":true},"-",{"label":"Delete","icon":"trash","danger":true}]'><hk-button variant="outline" icon-end="down">Actions</hk-button></hk-menu>
+    <hk-popover><hk-button slot="trigger" variant="outline" icon="bell">Alerts</hk-button><b>2 lots need attention</b><p>Kenya AA is below its reorder level.</p></hk-popover>
+    <hk-tooltip text="Synced 2 minutes ago"><hk-button variant="plain" icon="info" label="Sync status"></hk-button></hk-tooltip></div>
+  <hk-dialog id="dlg" heading="Rename lot"><hk-input label="Lot name" value="Kenya AA 114"></hk-input><hk-select label="Roast" options='["Light","Medium","Dark"]' value="Dark" style="margin-top:16px"></hk-select><hk-button slot="footer" variant="outline" data-close="cancel">Cancel</hk-button><hk-button slot="footer" data-close="save">Save</hk-button></hk-dialog>
+  <hk-drawer id="drw" heading="Filters"><hk-stack gap="16"><hk-select label="Origin" options='["Kenya","Brazil"]'></hk-select><hk-switch label="In stock only"></hk-switch></hk-stack><hk-button slot="footer" data-close>Show results</hk-button></hk-drawer>
+  <div class="demo block"><hk-stack><hk-alert heading="Roaster 2 is due for service">Book it before 4 January to keep the warranty.</hk-alert><hk-alert tone="good" closable>Order 1042 was shipped.</hk-alert><hk-alert tone="warn">Only 3 bags of Kenya AA left.</hk-alert><hk-alert tone="bad" heading="Payment failed">The card was declined.<hk-button slot="actions" size="sm" variant="outline">Try another card</hk-button></hk-alert></hk-stack></div>
+</section>
+<section id="display"><h2>Display</h2>
+  <hk-columns min="220"><hk-card><hk-stat label="Roasted this week" value="1,284 kg" change="8.2" note="from last week"></hk-stat></hk-card><hk-card><hk-stat label="Returns" value="14" change="-3" note="from last week"></hk-stat></hk-card><hk-card><hk-progress label="Harvest received" value="64"></hk-progress><br><hk-progress label="Syncing"></hk-progress></hk-card></hk-columns>
+  <div class="demo"><hk-badge>Draft</hk-badge><hk-badge tone="info" dot>Packed</hk-badge><hk-badge tone="good" dot>Shipped</hk-badge><hk-badge tone="warn" dot>Roasting</hk-badge><hk-badge tone="bad" dot>Late</hk-badge><hk-tag removable>Organic</hk-tag><hk-tag>Washed</hk-tag><hk-avatar name="Ada Okafor"></hk-avatar><hk-avatar name="Bo Lindqvist" size="28"></hk-avatar><hk-spinner></hk-spinner><hk-progress circle value="72" aria-label="Quota"></hk-progress><span>Press <hk-kbd>Ctrl</hk-kbd> <hk-kbd>K</hk-kbd></span></div>
+  <hk-columns min="260"><hk-card heading="Order 1042"><hk-timeline items='[{"title":"Shipped","time":"18 Dec, 09:10","tone":"good"},{"title":"Packed","text":"6 bags, 72 kg","time":"17 Dec, 16:40"},{"title":"Roasted","time":"17 Dec, 08:00","tone":"neutral"}]'></hk-timeline></hk-card><hk-card heading="Loading"><hk-skeleton lines="5"></hk-skeleton></hk-card><hk-card><hk-empty heading="No returns" icon="good">Returned lots show up here.</hk-empty></hk-card></hk-columns>
+  <hk-divider label="or"></hk-divider>
+</section>
+<section id="navigation"><h2>Navigation</h2>
+  <div class="demo block"><hk-breadcrumbs items='[{"label":"Stock","href":"#display"},{"label":"Kenya","href":"#display"},{"label":"Lot 114"}]'></hk-breadcrumbs><br><hk-tabs id="tabs"><hk-tab label="Details" name="details">Grown at 1,700 m near Nyeri.</hk-tab><hk-tab label="Cupping" name="cupping" icon="star">Blackcurrant, tomato, brown sugar.</hk-tab><hk-tab label="Prices" name="prices" disabled></hk-tab><hk-tab label="History" name="history">Bought in October.</hk-tab></hk-tabs></div>
+  <div class="demo block"><hk-stepper id="steps" steps='["Basket","Delivery","Payment","Done"]' current="2"></hk-stepper></div>
+  <div class="demo block"><hk-pagination id="pages" pages="24" page="6"></hk-pagination></div>
+  <hk-columns min="280"><hk-card heading="Accordion"><hk-accordion single><hk-details summary="When do you roast?" open>Every weekday at 7 in the morning.</hk-details><hk-details summary="Do you ship abroad?">Yes, to 30 countries.</hk-details></hk-accordion></hk-card><hk-card heading="Tree, 50,000 items"><hk-tree id="tree" checkable height="230" label="Warehouse"></hk-tree></hk-card></hk-columns>
+  <hk-split style="height:130px;margin-top:16px" class="demo block"><div slot="start">Drag the line.</div><div slot="end">Or focus it and use the arrow keys.</div></hk-split>
+</section>
+<section id="grid"><h2>Data grid</h2><p>The same grid as the React one, as a plain element.</p><hk-grid id="g"></hk-grid></section>
+</main>
+<aside id="aside" hidden><hk-appearance id="app"></hk-appearance></aside>
+</div>
+<script type="module" src="./components.ts"></script>
+</body></html>

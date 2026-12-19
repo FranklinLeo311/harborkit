@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "strict": true, "skipLibCheck": true, "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"], "noUnusedLocals": true, "noEmit": true
+  },
+  "include": ["src", "demo", "tests", "site"],
+  "exclude": ["tests/snippets", "tests/hosts/out"]
+}

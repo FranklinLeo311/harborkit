@@ -1,0 +1,1 @@
+{"name":"harborkit-compare","private":true,"type":"module","dependencies":{"@emotion/react":"^11.14.0","@emotion/styled":"^11.14.1","@mui/material":"^9.6.0","@mui/x-data-grid":"^9.19.0","antd":"^6.7.4","react":"^19.3.1","react-dom":"^19.3.1"}}

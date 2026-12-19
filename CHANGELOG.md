@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0
+
+First version.
+
+- 80 web components with React wrappers, and the data grid as a React component and as `<hk-grid>`.
+- New in this version before release: nav, anchor, back-top, watermark, code, calendar, carousel, image, descriptions, list, result, time, transfer, form, popconfirm and tour.
+- Documentation site (`npm run site`): live examples, code for four stacks, API tables generated from the source, playground, theming and translation pages.
+- `<hk-code>` takes the code's language as `language` (not `lang`, which is HTML's own attribute for human languages).
+- `<hk-number>` reads its `value` attribute as a number, so forms give numbers.
+- `<hk-card>` puts all `footer` children in one right-aligned row.
+- The calendar marks the chosen day on its grid cell, as screen readers expect.
+- Customizing: every element takes `theme`, `styles` and `animation`; `customize(tag | '*', { defaults, theme, css, animation, setup })` changes a kind of element live and can be undone with `null`; `define()`, `Hk`, `Field` are exported for extending classes.
+- Animations: 11 named animations (`ANIMATIONS`, `animate()`, `play()`); overlays play theirs when they open; `toast()` takes `animation` and `place`.
+- More options: number `format` (currency, percent), `currency`, `currencies` picker, `decimals`, `locale`, `prefix`, `suffix`, `nogrouping`, `nocontrols`; input `prefix`, `suffix`, `icon`, `counter`, `transform`; button `shape`; badge `count`, `max`, `solid`, `size`, `color`; tag `tone`, `icon`, `color`; avatar `shape`, `color`, `status`; alert `banner`, `icon`, `noicon`; card `hoverable`; divider `dashed`, `align`; progress `steps`, `striped`, `size`, `format`; spinner `type`; skeleton `avatar`, `still`; stat number formats and `countup`; rating `icon`, `color`; slider `marks`; date `format`.
+- `<hk-form columns>` up to 12 means a number of columns (larger numbers are still a minimum width in px).
+- `harborkit/native`: `nativeTheme()` for React Native.
+- Fixes: `<hk-stack align>` no longer centres the text inside it (HTML's old `align` attribute); `<hk-segmented>` with many options scrolls inside its own width instead of widening the page.
+- New elements: autocomplete, cascader, tree-select, mentions, checkbox-group, qrcode (own encoder, no dependency), text (typography with line limit, More/Less, copy), countdown, ribbon, masonry, layout (app frame with folding side menu and slide-in panel), affix, float-button (with speed dial), bottom-nav, command (palette with hotkey, virtual rows) and loading (overlay). All in `harborkit/more`.
+- `<hk-nav>`: `collapsible` groups that fold with an animation, `counts`, `persist` (remembered in localStorage), `foldAll()`, and in icons-only mode a group becomes one button whose pages fly out beside it.
+- `<hk-dialog>`/`<hk-drawer>` `modeless`: the page stays usable beside it. `<hk-popover trigger="hover|focus" delay>`.
+- Motion: tabs have a sliding underline and panels fade in; details open smoothly; checkboxes and radios pop; the switch thumb springs; buttons press and ripple (`noripple` to turn off); field errors slide in. All of it follows `--hk-duration` and reduced motion.
+- Docs: Customize panel and live code on every example, Customizing, Animations and Mobile apps pages, measured comparison with MUI and Ant Design on the home page. The Customize panel opens as a drawer on the left beside the example; the sidebar has a filter, fold or open all, an icon rail and counts; pages and content animate in as you scroll.

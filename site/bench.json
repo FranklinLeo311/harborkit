@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-18",
+  "browser": "Chromium 160.0.8195.19",
+  "versions": {
+    "antd": "6.7.4",
+    "@mui/material": "9.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "harborkit": "0.1.0",
+  "sizes": {
+    "hkhtml": {
+      "raw": 87.5,
+      "gzip": 26.4,
+      "brotli": 23.1
+    },
+    "hk": {
+      "raw": 383.8,
+      "gzip": 115.3,
+      "brotli": 97.8
+    },
+    "mui": {
+      "raw": 439.1,
+      "gzip": 134.3,
+      "brotli": 114.6
+    },
+    "antd": {
+      "raw": 817.4,
+      "gzip": 259.8,
+      "brotli": 216.5
+    }
+  },
+  "runtime": {
+    "mount 200": {
+      "hkhtml": 284.3,
+      "hk": 308.5,
+      "mui": 628.5,
+      "antd": 556.9
+    },
+    "nodes 200": {
+      "hkhtml": 14716,
+      "hk": 14716,
+      "mui": 6060,
+      "antd": 5742
+    },
+    "heap 200": {
+      "hkhtml": 3,
+      "hk": 8,
+      "mui": 33.4,
+      "antd": 33.2
+    },
+    "mount 1000": {
+      "hkhtml": 1031.7,
+      "hk": 993.4,
+      "mui": 2066.6,
+      "antd": 1684.2
+    },
+    "nodes 1000": {
+      "hkhtml": 73116,
+      "hk": 73116,
+      "mui": 30060,
+      "antd": 28142
+    },
+    "heap 1000": {
+      "hkhtml": 6.9,
+      "hk": 26.5,
+      "mui": 146.9,
+      "antd": 136.1
+    }
+  }
+}
