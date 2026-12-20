@@ -20,6 +20,10 @@ const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 const REPO = (pkg.repository?.url || '').replace(/^git\+/, '').replace(/\.git$/, '');
 // IndexNow key: a public value that proves the site owner asked for the pages to be crawled (Bing, Yandex, Seznam...).
 const INDEXNOW_KEY = 'b7c1f3e2a94d4e0c9f6a2d8e5b1c7a43';
+// Search Console ownership codes (public values; keep them, or the sites lose their verification).
+// HK_GOOGLE_VERIFY / HK_BING_VERIFY override them, for example for a different domain.
+const GOOGLE_VERIFY = process.env.HK_GOOGLE_VERIFY ?? 'xOEW_SKSMVMKJ9ovk7nqsGrkqWMkKVAEPosEFR4alFY';
+const BING_VERIFY = process.env.HK_BING_VERIFY ?? '';
 
 const api = buildApi(root);
 const bundled = await build({ entryPoints: [path.join(root, 'site/content/index.ts')], bundle: true, write: false, format: 'esm', platform: 'node' });
@@ -66,8 +70,8 @@ function render({ route, title, desc, body, ld, type = 'article' }) {
     `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${SITE}/og.png">`,
-    ...(process.env.HK_GOOGLE_VERIFY ? [`<meta name="google-site-verification" content="${esc(process.env.HK_GOOGLE_VERIFY)}">`] : []),
-    ...(process.env.HK_BING_VERIFY ? [`<meta name="msvalidate.01" content="${esc(process.env.HK_BING_VERIFY)}">`] : []),
+    ...(GOOGLE_VERIFY ? [`<meta name="google-site-verification" content="${esc(GOOGLE_VERIFY)}">`] : []),
+    ...(BING_VERIFY ? [`<meta name="msvalidate.01" content="${esc(BING_VERIFY)}">`] : []),
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
   ].join('\n  ');
   let html = template

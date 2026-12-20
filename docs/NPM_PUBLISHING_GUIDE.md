@@ -259,6 +259,12 @@ Then build with `HK_SITE_URL=https://harborkit.dev`, change `homepage` in packag
 | npm | description, 36 keywords, homepage, repository, bugs links, README with badges and links |
 | GitHub | public repository, description, website link, 15 topics |
 
+### Verification in place (2026-12-20)
+
+- Google: the meta tag code is built into `scripts/seo.mjs` (`GOOGLE_VERIFY`) and the file `site/public/google9405c5fda357eae9.html` is on the site.
+  **Never remove either one**: Google checks again from time to time and drops the site if both are gone.
+- Bing: imported from Google Search Console (no code needed). A Bing meta code, if ever used, goes in `BING_VERIFY` in the same file.
+
 ### What you need to do (needs your own Google and Microsoft sign-in)
 
 1. **Google Search Console**: https://search.google.com/search-console → **Add property** → **URL prefix** → `https://harborkit.vercel.app`.
