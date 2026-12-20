@@ -263,7 +263,7 @@ Then build with `HK_SITE_URL=https://harborkit.dev`, change `homepage` in packag
 
 - Google: the meta tag code is built into `scripts/seo.mjs` (`GOOGLE_VERIFY`) and the file `site/public/google9405c5fda357eae9.html` is on the site.
   **Never remove either one**: Google checks again from time to time and drops the site if both are gone.
-- Bing: imported from Google Search Console (no code needed). A Bing meta code, if ever used, goes in `BING_VERIFY` in the same file.
+- Bing: verified with the XML file `site/public/BingSiteAuth.xml` (keep it). A Bing meta code, if ever used, goes in `BING_VERIFY` in `scripts/seo.mjs`.
 
 ### What you need to do (needs your own Google and Microsoft sign-in)
 
