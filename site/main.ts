@@ -1,6 +1,9 @@
 import * as harborkit from '../src/ui';
 import '../src/ui/grid';
-import { setTheme } from '../src/ui/base';
+import { setIconBase, setTheme } from '../src/ui/base';
+setIconBase('/icons/');
+import { loadMyIcons } from './icon-studio';
+loadMyIcons();
 import { GROUPS, PAGES } from './content';
 import { closeCustomize, componentPage, type Toc } from './component';
 import { DOCS, docPage, home, overview } from './docs';

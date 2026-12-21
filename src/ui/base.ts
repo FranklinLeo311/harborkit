@@ -184,14 +184,73 @@ const ICONS: Record<string, string> = {
   menu: 'M3 4.5h10M3 8h10M3 11.5h10', more: 'M3.5 8v.1M8 8v.1M12.5 8v.1', home: 'm2.5 7.5 5.5-5 5.5 5M4 6.5v7h8v-7', user: 'M8 8a2.8 2.8 0 1 0 0-5.6A2.8 2.8 0 0 0 8 8zM2.8 13.8c.5-2.6 2.6-4 5.2-4s4.7 1.4 5.2 4', settings: 'M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6M10 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM6 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
   trash: 'M3 4.5h10M6.2 4.5v-2h3.6v2M4.3 4.5l.6 9h6.2l.6-9', edit: 'M3 13l.6-3L10.5 3l2.5 2.5L6 12.4z', star: 'M8 2.2 9.8 6l4.1.5-3 2.9.8 4.1L8 11.5l-3.7 2 .8-4.1-3-2.9L6.200 6z', bell: 'M4 11V7.2a4 4 0 0 1 8 0V11l1.2 1.2H2.800zM6.800 14h2.400', mail: 'M2.500 4h11v8.500h-11zM2.800 4.500 8 8.700l5.200-4.200', link: 'M6.800 9.200 9.200 6.800M7 4.800l1.300-1.300a2.900 2.900 0 0 1 4.200 4.200L11.200 9M9 11.200l-1.300 1.300a2.900 2.900 0 0 1-4.200-4.200L4.800 7', clock: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 4.8V8l2.2 1.6', 'zoom-in': 'M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.4 10.4l3.1 3.1M5 7h4M7 5v4', 'zoom-out': 'M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.4 10.4l3.1 3.1M5 7h4', rotate: 'M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5', 'rotate-right': 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5', top: 'M3 2.5h10M8 13.5V6M5 9l3-3 3 3', image: 'M2.5 3h11v10h-11zM2.5 11 6 7.5l3 3 2-2 2.5 2.5M10.3 6.2v.1', sun: 'M8 10.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9', moon: 'M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z', code: 'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5', external: 'M9.5 2.5h4v4M13.5 2.5l-6 6M11.5 9.5v4h-9v-9h4', grid: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z', book: 'M2.5 3h4A1.5 1.5 0 0 1 8 4.5v9A1.5 1.5 0 0 0 6.5 12h-4zM13.5 3h-4A1.5 1.5 0 0 0 8 4.5v9A1.5 1.5 0 0 1 9.5 12h4z', palette: 'M8 2a6 6 0 0 0 0 12c.9 0 1.3-.6 1.3-1.2 0-.9-.8-1.1-.8-2s.6-1.3 1.5-1.3H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2zM5 7.5v.1M6.8 5v.1M9.7 5v.1', play: 'M5 3.5v9l7.5-4.5z', pause: 'M5.5 3.5v9M10.5 3.5v9', lock: 'M4 7.5h8v6H4zM5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3', filter: 'M2.5 3.5h11L9.3 8.5v4.3l-2.6 1.2V8.5z', globe: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM2 8h12M8 2c1.7 1.7 2.5 3.7 2.5 6S9.7 12.3 8 14C6.3 12.3 5.5 10.3 5.5 8S6.3 3.7 8 2z', chart: 'M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5', cart: 'M1.5 2.5h2L5 10h7.5l1.2-5.5H4.2M6 13v.1M11.5 13v.1', layers: 'm8 2 6 3.2-6 3.2-6-3.2zM2 8.2l6 3.2 6-3.2M2 11.2l6 3.2 6-3.2', heart: 'M8 13.5S2 10 2 5.8A2.9 2.9 0 0 1 8 4.4a2.9 2.9 0 0 1 6 1.4C14 10 8 13.5 8 13.5z', download: 'M8 2.500v7M5 7l3 3 3-3M3 12.800h10', folder: 'M2 4h4.500L8 5.500h6v7.500H2z',
 };
-/** Add or replace icons: SVG path data for a 16 by 16 box. */
-export function registerIcons(icons: Record<string, string>) { Object.assign(ICONS, icons); }
-/** Names of every registered icon, sorted. */
-export function iconNames(): string[] { return Object.keys(ICONS).sort(); }
+/** An icon drawn on any grid: SVG markup inside the <svg>, and its box size. */
+export interface IconDef { body: string; width?: number; height?: number }
+type Packed = string | [string, number, number];
+/** Add or replace icons. A string is path data for a 16 by 16 box drawn with a 1.5 stroke (like the built-in icons); an object is any SVG markup (`body`) on a `width` by `height` grid, so icons from a design tool or the Icon Studio work as they are. Use `currentColor` in the markup to follow the `color` of the icon. */
+export function registerIcons(icons: Record<string, string | IconDef>) { for (const [k, v] of Object.entries(icons)) { if (typeof v === 'string') ICONS[k] = v; else CUSTOM[k] = v; } repaint(); }
+/** Names of every built-in and registered icon (not the icon packs, which load on demand), sorted. Names starting with _ are left out. */
+export function iconNames(): string[] { return [...new Set([...Object.keys(ICONS), ...Object.keys(CUSTOM)])].filter(n => n[0] !== '_').sort(); }
+const CUSTOM: Record<string, IconDef> = {};
+/** Loaded icon packs: prefix -> grid size and the icons fetched so far. */
+const PACKS = new Map<string, { width: number; height: number; icons: Record<string, Packed> }>();
+const loading = new Map<string, Promise<void>>(), waiting = new Set<WeakRef<SVGSVGElement>>(), missed = new Set<string>();
+/** Version of the `harboricon` package (the icon pack files) this release loads by default. */
+export const ICON_VERSION = '0.1.0';
+let iconBase = `https://cdn.jsdelivr.net/npm/harboricon@${ICON_VERSION}/icons/`;
+/** Where the icon pack files are served from: the `icons` folder of the `harboricon` npm package. By default its jsDelivr copy; copy `node_modules/harboricon/icons` to your site and call `setIconBase('/icons/')` to keep every request on your own site. */
+export function setIconBase(url: string) { iconBase = url.endsWith('/') ? url : url + '/'; }
+/** Add a whole icon pack at once, for example one imported from `harboricon/icons/tabler.json`. Nothing is fetched for that prefix afterwards. */
+export function registerIconSet(prefix: string, set: { width?: number; height?: number; icons: Record<string, Packed> }) {
+  const p = PACKS.get(prefix); if (p) Object.assign(p.icons, set.icons); else PACKS.set(prefix, { width: set.width ?? 24, height: set.height ?? 24, icons: { ...set.icons } });
+  loading.set(prefix + '/*', Promise.resolve()); repaint();
+}
+/** What each icon pack is, its size and licence. Fetched from the icon address. */
+export interface IconSetInfo { prefix: string; name: string; about: string; count: number; width: number; height: number; license: string; licenseUrl: string; author: string; url: string }
+let setsInfo: Promise<IconSetInfo[]> | undefined;
+export function iconSets(): Promise<IconSetInfo[]> { return setsInfo ??= fetch(iconBase + 'index.json').then(r => r.json()).then(j => j.sets as IconSetInfo[]).catch(e => { setsInfo = undefined; throw e; }); }
+const namesOf = new Map<string, Promise<string[]>>();
+/** Every icon name in one pack, without the prefix. */
+export function iconPackNames(prefix: string): Promise<string[]> { if (!namesOf.has(prefix)) namesOf.set(prefix, fetch(`${iconBase}${prefix}/names.json`).then(r => { if (!r.ok) throw new Error(`No icon pack ${prefix}`); return r.json(); }).catch(e => { namesOf.delete(prefix); throw e; })); return namesOf.get(prefix)!; }
+const split = (name: string): [string, string] | null => { const i = name.indexOf(':'); return i > 0 ? [name.slice(0, i), name.slice(i + 1)] : null; };
+/** The drawing for any icon name, if it is ready: built-in, registered, or from a loaded pack. */
+export function iconDef(name: string): IconDef | undefined {
+  if (CUSTOM[name]) return CUSTOM[name];
+  if (ICONS[name] !== undefined) return { body: `<path d="${ICONS[name]}" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 2.2 : 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`, width: 16, height: 16 };
+  const sp = split(name), pack = sp && PACKS.get(sp[0]); if (!pack) return;
+  let v = pack.icons[sp![1]]; for (let n = 0; typeof v === 'string' && v[0] === '=' && n < 4; n++) v = pack.icons[v.slice(1)];
+  if (v === undefined) return; return typeof v === 'string' ? { body: v, width: pack.width, height: pack.height } : { body: v[0], width: v[1], height: v[2] };
+}
+/** Fetch the part of a pack that holds this icon. Resolves true when the icon can be drawn. */
+export function loadIcon(name: string): Promise<boolean> {
+  if (iconDef(name)) return Promise.resolve(true);
+  const sp = split(name); if (!sp || !/^[a-z0-9-]+$/.test(sp[0])) return Promise.resolve(false);
+  if (loading.has(sp[0] + '/*')) return loading.get(sp[0] + '/*')!.then(() => !!iconDef(name));
+  const c = /^[a-z]/.test(sp[1]) ? sp[1][0] : '0', k = `${sp[0]}/${c}`;
+  if (!loading.has(k)) loading.set(k, fetch(`${iconBase}${k}.json`).then(r => (r.ok ? r.json() : null)).then(j => { if (j) registerIconSet(sp[0], j), loading.delete(sp[0] + '/*'); }).catch(() => { loading.delete(k); }));
+  return loading.get(k)!.then(() => { const ok = !!iconDef(name); if (!ok && !missed.has(name)) { missed.add(name); console.warn(`HarborKit: no icon named "${name}"`); } return ok; });
+}
+/** Remove scripts, event handlers and script links from icon markup. */
+export const cleanSvg = (body: string) => body.replace(/<(script|foreignObject|iframe|style)[\s\S]*?(<\/\1\s*>|$)/gi, '').replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '').replace(/((?:xlink:)?href\s*=\s*["']?)\s*(javascript|data):/gi, '$1#');
+function paint(s: SVGSVGElement, name: string): boolean {
+  const d = iconDef(name); s.dataset.icon = name;
+  if (!d) { s.innerHTML = ''; return false; }
+  s.setAttribute('viewBox', `0 0 ${d.width ?? 24} ${d.height ?? 24}`); s.innerHTML = cleanSvg(d.body); return true;
+}
+function repaint() { for (const r of waiting) { const s = r.deref(); if (!s) { waiting.delete(r); continue; } if (paint(s, s.dataset.icon!)) waiting.delete(r); } }
+/** An <svg> for any icon name: built-in (`check`), registered, or from a pack (`tabler:home`, fetched on first use). It takes the text colour. */
 export function icon(name: string, size = 16): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), d = document.createElementNS(ns, 'path');
-  for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': name === 'more' ? 2.2 : 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, String(v));
-  d.setAttribute('d', ICONS[name] ?? ''); s.append(d); return s;
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' })) s.setAttribute(k, String(v));
+  if (!paint(s, name ?? '') && name && split(name)) { const r = new WeakRef(s); waiting.add(r); loadIcon(name).then(() => repaint()); }
+  return s;
+}
+/** Standalone SVG markup for an icon, ready to save as a file. Options: size, color, stroke width, background. */
+export function iconSvg(name: string, o: { size?: number; color?: string; stroke?: number; background?: string; radius?: number; padding?: number } = {}): string {
+  const d = iconDef(name); if (!d) return ''; const w = d.width ?? 24, hh = d.height ?? 24, size = o.size ?? 24, pad = o.padding ?? 0, c = o.color ?? 'currentColor';
+  let body = cleanSvg(d.body).replace(/currentColor/g, c); if (o.stroke) body = body.replace(/stroke-width="[^"]*"/g, `stroke-width="${o.stroke}"`);
+  const vb = `${-pad} ${-pad} ${w + pad * 2} ${hh + pad * 2}`, bg = o.background ? `<rect x="${-pad}" y="${-pad}" width="${w + pad * 2}" height="${hh + pad * 2}" rx="${(o.radius ?? 0) * (w + pad * 2) / 100}" fill="${o.background}"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}" color="${c}">${bg}${body}</svg>`;
 }
 
 // ---- floating panels -----------------------------------------------------

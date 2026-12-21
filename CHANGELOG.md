@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- **Over 25,000 icons.** Besides the built-in icons, any `icon` name can be `prefix:name` from four free packs that load on demand, a few kilobytes at a time: Tabler (`tabler:`, MIT), Lucide (`lucide:`, ISC), Material Design Icons (`mdi:`, Pictogrammers Free License / Apache-2.0) and Phosphor (`ph:`, MIT, six weights). The files are in the separate npm package `harboricon`, fetched from its jsDelivr copy by default; `setIconBase()` serves them from your own site, `registerIconSet()` bundles a whole pack (`import tabler from 'harboricon/icons/tabler.json'`).
+- `<hk-icon>`: `color`, `stroke` (line width), `rotate`, `flip`, `spin`, `background` and `shape` (a tile behind the icon).
+- `registerIcons()` also takes any SVG markup on any grid (`{ body, width, height }`); new `iconDef()`, `loadIcon()`, `iconSvg()` (standalone SVG for export), `iconSets()`, `iconPackNames()`.
+- New elements `<hk-icon-browser>` (search every icon, virtual rows, keyboard) and `<hk-icon-picker>` (form field), in `harborkit/icons`.
+- `<hk-nav>`: group headings stand apart from their pages: accent colour on a tinted band, pages indented on a guide line (`groups="tinted"`, the default; `groups="plain"` for the old look; colours in `--hk-nav-group`, `--hk-nav-group-bg`, `--hk-nav-child`, `--hk-nav-guide`).
+- New elements in `harborkit/extra`: `<hk-chart>` (line, area, bar, stacked, pie, donut, sparkline; legend, tooltips, keyboard, data table for screen readers), `<hk-sortable>` (drag or keyboard to reorder), `<hk-kanban>` (board with column limits), `<hk-signature>` (signature pad field), `<hk-editor>` (rich text with sanitised HTML) and `<hk-cropper>` (crop, zoom, rotate pictures).
+- Docs: the Icons page has a full icon browser, an inspector (colour, size, line width, turn, mirror, tile, copy code, SVG and PNG download) and the **Icon Studio** for drawing your own icons or changing any icon, saved in the browser and usable in every component.
+
 ## 0.1.2
 
 - More npm search keywords (the 0.1.1 list was cut short).

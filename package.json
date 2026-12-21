@@ -1,7 +1,7 @@
 {
   "name": "harborkit",
-  "version": "0.1.2",
-  "description": "Fast, free, MIT UI components for every framework: 80 standard web components, React wrappers, and a full data grid. No dependencies.",
+  "version": "0.2.0",
+  "description": "Fast, free, MIT UI components for every framework: 88 standard web components, React wrappers, and a full data grid. Over 25,000 icons on demand from the harboricon package. No dependencies.",
   "license": "MIT",
   "author": "Franklin",
   "homepage": "https://harborkit.vercel.app",
@@ -48,7 +48,15 @@
     "lightweight",
     "free",
     "mit",
-    "date-picker"
+    "date-picker",
+    "icons",
+    "charts",
+    "kanban",
+    "rich-text-editor",
+    "signature-pad",
+    "image-cropper",
+    "sortable",
+    "icon-picker"
   ],
   "type": "module",
   "sideEffects": [
@@ -158,6 +166,14 @@
     "./more": {
       "types": "./dist/ui/more.d.ts",
       "import": "./dist/ui/more.js"
+    },
+    "./extra": {
+      "types": "./dist/ui/extra.d.ts",
+      "import": "./dist/ui/extra.js"
+    },
+    "./icons": {
+      "types": "./dist/ui/icons.d.ts",
+      "import": "./dist/ui/icons.js"
     }
   },
   "types": "./dist/ui/index.d.ts",
@@ -165,15 +181,16 @@
     "dev": "vite demo --port 5190",
     "build": "node scripts/build.mjs",
     "build:demo": "vite build demo",
-    "site": "vite --config site/vite.config.ts",
-    "build:site": "node scripts/check-site.mjs && vite build --config site/vite.config.ts && node scripts/seo.mjs",
+    "site": "node scripts/icons.mjs site/public/icons && vite --config site/vite.config.ts",
+    "build:site": "node scripts/icons.mjs site/public/icons && node scripts/check-site.mjs && vite build --config site/vite.config.ts && node scripts/seo.mjs",
     "check:site": "node scripts/check-site.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir tests/unit && node scripts/contrast.mjs",
     "test:e2e": "playwright test",
     "test:package": "node scripts/test-package.mjs",
     "bench": "node bench/core.mjs",
-    "seo:submit": "node scripts/indexnow.mjs"
+    "seo:submit": "node scripts/indexnow.mjs",
+    "build:icons": "node scripts/icons.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -181,6 +198,11 @@
   },
   "devDependencies": {
     "@angular/compiler": "^22.3.4",
+    "@iconify-json/lucide": "^1.2.168",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/ph": "^1.2.2",
+    "@iconify-json/ri": "^1.2.10",
+    "@iconify-json/tabler": "^1.2.53",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

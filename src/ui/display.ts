@@ -4,10 +4,29 @@ const TONES = `:host{--tone:var(--hk-muted)}:host([tone=accent]){--tone:var(--hk
 export type Tone = 'neutral' | 'accent' | 'info' | 'good' | 'warn' | 'bad';
 
 export class HkIcon extends Hk {
-  static props = { name: ['s'], size: ['n', 16], label: ['s'] } as any;
-  static css = `:host{display:inline-flex;vertical-align:-.2em}`;
-  declare name: string; declare size: number; declare label: string;
-  protected update() { this.root.replaceChildren(icon(this.name, this.size)); if (this.label) { this.setAttribute('role', 'img'); this.setAttribute('aria-label', this.label); } }
+  static props = { name: ['s'], size: ['n', 16], label: ['s'], color: ['s'], stroke: ['n'], rotate: ['n'], flip: ['s'], spin: ['b'], background: ['s'], shape: ['s'] } as any;
+  static css = `:host{display:inline-flex;vertical-align:-.2em;line-height:0}svg{display:block;flex:none;transition:transform var(--hk-duration)}:host([stroke]) svg *{stroke-width:var(--sw)}
+:host([background]){align-items:center;justify-content:center;padding:var(--pad);background:var(--bg);border-radius:6px}:host([shape=circle]){border-radius:50%}:host([shape=square]){border-radius:0}:host([shape=rounded]){border-radius:28%}
+:host([spin]) svg{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){:host([spin]) svg{animation-duration:4s}}`;
+  /** A built-in name such as `bell`, or a pack icon such as `tabler:bell`, `lucide:rocket`, `mdi:account`, `ph:house-fill` (fetched on first use). */ declare name: string;
+  /** Size in pixels. */ declare size: number;
+  /** Words for screen readers. Without it the icon is hidden from them, because it sits next to text that says the same. */ declare label: string;
+  /** Any CSS colour. Without it the icon takes the text colour. */ declare color: string;
+  /** Line width for outline icons, such as 1, 1.5 or 2, in the icon's own grid units. */ declare stroke: number | undefined;
+  /** Turn by this many degrees. */ declare rotate: number | undefined;
+  /** Mirror: `h` (left to right), `v` (upside down) or `hv`. */ declare flip: string;
+  /** Turn round and round, for loading states. */ declare spin: boolean;
+  /** A CSS colour behind the icon, which makes it a small tile. */ declare background: string;
+  /** Tile shape with `background`: `rounded` (the default), `circle` or `square`. */ declare shape: string;
+  protected update() {
+    const s = icon(this.name, this.size), tf = [this.rotate ? `rotate(${this.rotate}deg)` : '', /h/.test(this.flip ?? '') ? 'scaleX(-1)' : '', /v/.test(this.flip ?? '') ? 'scaleY(-1)' : ''].join(' ').trim();
+    if (tf) s.style.transform = tf;
+    this.root.replaceChildren(s);
+    const st = this.style; if (this.color) st.color = this.color; else st.removeProperty('color');
+    if (this.stroke) st.setProperty('--sw', String(this.stroke)); else st.removeProperty('--sw');
+    if (this.background) { st.setProperty('--bg', this.background); st.setProperty('--pad', `${Math.round(this.size * .3)}px`); } else { st.removeProperty('--bg'); st.removeProperty('--pad'); }
+    if (this.label) { this.setAttribute('role', 'img'); this.setAttribute('aria-label', this.label); } else { this.removeAttribute('role'); this.removeAttribute('aria-label'); }
+  }
 }
 /** Variants: solid, soft, outline, plain. Works in forms (`type="submit"`) and as a link (`href`). */
 export class HkButton extends Hk {

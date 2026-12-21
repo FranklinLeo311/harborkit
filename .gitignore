@@ -13,3 +13,5 @@ shots
 *.log
 .env
 .env.*
+site/public/icons
+packages/harboricon/icons

@@ -1,0 +1,23 @@
+{
+  "name": "harboricon",
+  "version": "0.1.0",
+  "description": "Over 25,000 free SVG icons (Tabler, Lucide, Material Design Icons, Phosphor) split into small files that load on demand. The icon packs for the HarborKit UI components; works with any app as plain JSON.",
+  "license": "MIT AND ISC AND Apache-2.0",
+  "author": "Franklin",
+  "homepage": "https://harborkit.vercel.app/docs/icons/",
+  "repository": { "type": "git", "url": "git+https://github.com/FranklinLeo311/harborkit.git", "directory": "packages/harboricon" },
+  "bugs": { "url": "https://github.com/FranklinLeo311/harborkit/issues" },
+  "keywords": ["icons", "svg-icons", "icon-pack", "icon-set", "harborkit", "tabler-icons", "lucide", "material-design-icons", "phosphor-icons", "web-components", "react", "lazy-loading", "free", "open-source"],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js", "require": "./index.cjs" },
+    "./icons/*": "./icons/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "index.cjs", "index.d.ts", "icons", "licenses", "README.md", "LICENSE"],
+  "jsdelivr": "./icons/index.json"
+}

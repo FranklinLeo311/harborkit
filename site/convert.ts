@@ -36,7 +36,7 @@ function print(nodes: Node[], depth: number, out: Out, attrs: (el: Element) => s
   }
 }
 
-const styleObject = (s: string) => `{{ ${s.split(';').map(p => p.trim()).filter(Boolean).map(p => { const i = p.indexOf(':'), k = p.slice(0, i).trim(), v = p.slice(i + 1).trim(); const key = k.startsWith('--') ? `'${k}'` : camel(k); return `${key}: ${/^-?\d+(\.\d+)?$/.test(v) ? v : literal(v)}`; }).join(', ')} }}`;
+const styleObject = (s: string) => `{{ ${s.split(';').map(p => p.trim()).filter(Boolean).map(p => { const i = p.indexOf(':'), k = p.slice(0, i).trim(), v = p.slice(i + 1).trim(); const key = k.startsWith('--') ? `'${k}'` : camel(k); return `${key}: ${/^-?\d+(\.\d+)?$/.test(v) ? v : literal(v)}`; }).join(', ')} }${/(^|;)\s*--/.test(s) ? ' as React.CSSProperties' : ''}}`;
 const NATIVE_REACT: Record<string, string> = { class: 'className', for: 'htmlFor', tabindex: 'tabIndex', readonly: 'readOnly', maxlength: 'maxLength', colspan: 'colSpan', autofocus: 'autoFocus' };
 
 export function toReact(html: string, api: Api): string {

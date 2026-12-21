@@ -6,7 +6,7 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Side menu for an app or a documentation site: groups, nested items, badges, a filter, and an icons-only mode. */
 export class HkNav extends Hk {
-  static props = { items: ['j'], value: ['s'], filter: ['s'], collapsed: ['b'], label: ['s', 'Main'], collapsible: ['b'], persist: ['s'], counts: ['b'] } as any;
+  static props = { items: ['j'], value: ['s'], filter: ['s'], collapsed: ['b'], label: ['s', 'Main'], collapsible: ['b'], persist: ['s'], counts: ['b'], groups: ['s', 'tinted'] } as any;
   static css = POP + `:host{display:block}ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.i{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 12px;border-radius:var(--hk-control-radius);color:var(--hk-text);text-decoration:none;text-align:start;transition:background-color var(--hk-duration)}
 .i:hover{background:color-mix(in srgb,var(--hk-text) 6%,transparent)}.i:is([aria-current=page],[aria-current=true]){color:var(--hk-accent);font-weight:600;background:color-mix(in srgb,var(--hk-accent) 11%,transparent)}.i[aria-current=true] svg{color:inherit}.pop .gl.ft{display:block;margin:4px 12px 6px}.i[aria-disabled=true]{opacity:.45;cursor:not-allowed}.i svg{color:var(--hk-muted)}.i[aria-current=page] svg{color:inherit}
 .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b{flex:none;padding:0 7px;border-radius:9px;font-size:.82em;font-weight:600;line-height:18px;color:var(--hk-good);background:color-mix(in srgb,var(--hk-good) 13%,var(--hk-surface))}
@@ -17,11 +17,17 @@ export class HkNav extends Hk {
 .hk{display:grid;grid-template-rows:1fr;transition:grid-template-rows calc(var(--hk-duration) * 1.8) cubic-bezier(.2,.8,.2,1),opacity calc(var(--hk-duration) * 1.8),visibility 0s}.hk>div{min-height:0;overflow:hidden}.shut>.hk{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows calc(var(--hk-duration) * 1.8) cubic-bezier(.2,.8,.2,1),opacity calc(var(--hk-duration) * 1.8),visibility 0s calc(var(--hk-duration) * 1.8)}.shut>.gh .ch{transform:rotate(-90deg)}:host(:dir(rtl)) .shut>.gh .ch{transform:rotate(90deg)}
 .i{position:relative}.i[aria-current=page]::before{content:"";position:absolute;inset-block:8px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--hk-accent);animation:mark calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1)}@keyframes mark{from{transform:scaleY(0);opacity:0}}
 .sub{animation:open calc(var(--hk-duration) * 1.6) cubic-bezier(.2,.8,.2,1)}@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+:host{--hk-nav-group:color-mix(in srgb,var(--hk-accent) 82%,var(--hk-text));--hk-nav-group-bg:color-mix(in srgb,var(--hk-accent) 8%,transparent);--hk-nav-child:color-mix(in srgb,var(--hk-text) 80%,var(--hk-muted));--hk-nav-guide:color-mix(in srgb,var(--hk-accent) 22%,var(--hk-line))}
+:host(:not([groups=plain])) :is(.gh,.gl){color:var(--hk-nav-group);font-size:.8em;font-weight:700;text-transform:uppercase;letter-spacing:.07em}:host(:not([groups=plain])) .gh{min-height:34px;background:var(--hk-nav-group-bg)}:host(:not([groups=plain])) .gh:hover{color:var(--hk-nav-group);background:color-mix(in srgb,var(--hk-accent) 15%,transparent)}:host(:not([groups=plain])) .gh .lb{text-transform:inherit;letter-spacing:inherit}:host(:not([groups=plain])) .gh .n{color:var(--hk-nav-group);background:color-mix(in srgb,var(--hk-accent) 14%,transparent);letter-spacing:0}:host(:not([groups=plain])) .g:not(.shut) .gh .n{background:color-mix(in srgb,var(--hk-accent) 14%,transparent)}
+:host(:not([groups=plain])) :is(.g>.hk>div>ul,.g>ul){margin-inline-start:18px;padding-inline-start:6px;border-inline-start:1.5px solid var(--hk-nav-guide)}:host(:not([groups=plain])) .g .i:not([aria-current=page]){color:var(--hk-nav-child)}:host(:not([groups=plain])) .g .i[aria-current=page]::before{inset-inline-start:-7.5px;inset-block:6px}
+:host(:not([groups=plain])) .i[aria-expanded]{font-weight:600}:host(:not([groups=plain])) .sub .i:not([aria-current=page]){color:var(--hk-nav-child)}
+:host([collapsed]) nav :is(.g>.hk>div>ul,.g>ul){margin:0;padding:0;border:0}
 @media (prefers-reduced-motion:reduce){.hk,.sub,.i::before{transition:none;animation:none}}`;
   declare items: NavItem[] | undefined; declare value: string; /** Show only items whose label contains this text. */ declare filter: string; /** Icons only; nested items open in a small panel. */ declare collapsed: boolean; declare label: string;
   /** Group headings fold and unfold their items. */ declare collapsible: boolean;
   /** Remember which groups are folded, under this key in localStorage. */ declare persist: string;
   /** Show how many items each group holds. */ declare counts: boolean;
+  /** `tinted` (the default) sets group headings apart in the accent colour, with their items indented on a guide line; `plain` draws headings as quiet text. Colours: --hk-nav-group, --hk-nav-group-bg, --hk-nav-child, --hk-nav-guide. */ declare groups: 'tinted' | 'plain';
   private shut = new Set<string>(); private loaded = '';
   private open = new Set<string>(); private last = ''; private flyOff?: () => void;
   protected build() {

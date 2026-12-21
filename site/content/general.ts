@@ -89,7 +89,7 @@ export const GENERAL = [
       </div>`),
   ], { keys: [['Enter or Space', 'Press the focused button'], ['Tab', 'Move to the next button']] }),
 
-  page('icon', 'General', 'Icon', ['hk-icon'], 'star', 'A set of line icons drawn on a 16 pixel grid, coloured by the text around them. See every icon on the Icons page.', ['Use icons next to text to help people scan, not in place of text that matters.', 'Give an icon on its own a `label`, or hide it if the text beside it already says the same.'], [
+  page('icon', 'General', 'Icon', ['hk-icon'], 'star', 'Over 25,000 icons: line icons drawn for HarborKit, plus the Tabler, Lucide, Material Design and Phosphor packs from the `harboricon` package, fetched on first use. Colour, size, line width, turn, mirror, spin and tiles are properties. Browse them all, and draw your own, on the Icons page.', ['Use icons next to text to help people scan, not in place of text that matters.', 'Give an icon on its own a `label`, or hide it if the text beside it already says the same.'], [
     ex('Basic', 'Set `name`. Icons take the colour of the text around them.', `
       <hk-icon name="home"></hk-icon>
       <hk-icon name="search"></hk-icon>
@@ -102,6 +102,22 @@ export const GENERAL = [
       <hk-icon name="heart" size="24" style="color:var(--hk-danger)"></hk-icon>
       <hk-icon name="heart" size="32" style="color:var(--hk-danger)"></hk-icon>
       <hk-icon name="good" size="32" style="color:var(--hk-good)"></hk-icon>`),
+    ex('Icon packs', 'Write `prefix:name` to use any of the 25,000 pack icons: `tabler:`, `lucide:`, `mdi:` and `ph:`. The part of the pack holding the icon is fetched the first time it is used. Every `icon` property of every component takes these names too.', `
+      <hk-icon name="tabler:rocket" size="28"></hk-icon>
+      <hk-icon name="lucide:coffee" size="28"></hk-icon>
+      <hk-icon name="mdi:account-group" size="28"></hk-icon>
+      <hk-icon name="ph:credit-card" size="28"></hk-icon>
+      <hk-icon name="tabler:brand-github" size="28"></hk-icon>
+      <hk-button icon="ph:download-simple-bold">Export</hk-button>`),
+    ex('Colour, line width, turn and tiles', '`color` takes any CSS colour, `stroke` sets the line width of outline icons, `rotate` and `flip` turn and mirror, `spin` is for loading, and `background` with `shape` puts the icon on a tile.', `
+      <hk-icon name="tabler:heart" size="32" color="#b42318"></hk-icon>
+      <hk-icon name="tabler:heart" size="32" color="#b42318" stroke="1"></hk-icon>
+      <hk-icon name="tabler:heart" size="32" color="#b42318" stroke="3"></hk-icon>
+      <hk-icon name="tabler:arrow-right" size="32" rotate="45"></hk-icon>
+      <hk-icon name="tabler:arrow-right" size="32" flip="h"></hk-icon>
+      <hk-icon name="lucide:loader-circle" size="32" spin label="Loading"></hk-icon>
+      <hk-icon name="mdi:account" size="24" color="#1d6b57" background="#e6f2ee" shape="circle"></hk-icon>
+      <hk-icon name="ph:lightning-fill" size="24" color="#fff" background="#c2410c"></hk-icon>`),
     ex('Your own icons', '`registerIcons` adds or replaces icons with SVG path data for a 16 by 16 box, drawn as a 1.5 pixel line.', `
       <hk-icon name="leaf" size="28" label="Leaf" style="color:var(--hk-accent)"></hk-icon>`, {
       js: `
@@ -244,6 +260,12 @@ export const NAVIGATION = [
   page('nav', 'Navigation', 'Nav', ['hk-nav'], 'menu', 'A side menu for an app or a documentation site, like the one on the left of this page.', ['Use it for the main sections of an app.', 'Use groups to sort a long list, and `filter` to let people search it.'], [
     ex('Groups and badges', '`items` holds the menu. An item with `group: true` is a heading; `badge` adds a small label. `value` marks the current page.', `
       <hk-nav style="max-width:260px" value="orders" items='[{"label":"Shop","group":true,"children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart","badge":"12"},{"label":"Products","value":"products","icon":"layers"}]},{"label":"Admin","group":true,"children":[{"label":"Team","value":"team","icon":"user"},{"label":"Billing","value":"billing","icon":"lock","disabled":true}]}]'></hk-nav>`),
+    ex('Parent and child colours', 'Group headings stand apart from the pages under them: by default (`groups="tinted"`) a heading is set in the accent colour on a tinted band, and its items are indented on a guide line in a softer text colour. Change the colours with `--hk-nav-group`, `--hk-nav-group-bg`, `--hk-nav-child` and `--hk-nav-guide`, or use `groups="plain"` for quiet text headings.', `
+      <hk-columns min="220" gap="16">
+        <hk-nav collapsible counts value="orders" items='[{"label":"Shop","group":true,"icon":"cart","children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart"},{"label":"Products","value":"products","icon":"layers"}]},{"label":"Admin","group":true,"icon":"settings","children":[{"label":"Users","value":"users","icon":"user"},{"label":"Billing","value":"billing","icon":"file"}]}]'></hk-nav>
+        <hk-nav collapsible counts value="users" style="--hk-nav-group:#8a3b12;--hk-nav-group-bg:#f6e3d6;--hk-nav-child:#55606e;--hk-nav-guide:#e0a87f" items='[{"label":"Shop","group":true,"icon":"cart","children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart"}]},{"label":"Admin","group":true,"icon":"settings","children":[{"label":"Users","value":"users","icon":"user"},{"label":"Billing","value":"billing","icon":"file"}]}]'></hk-nav>
+        <hk-nav groups="plain" value="orders" items='[{"label":"Shop","group":true,"children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart"}]},{"label":"Admin","group":true,"children":[{"label":"Users","value":"users","icon":"user"}]}]'></hk-nav>
+      </hk-columns>`),
     ex('Nested items', 'Items with `children` open and close. The branch holding the current item opens by itself.', `
       <hk-nav style="max-width:260px" value="kenya" items='[{"label":"Stock","icon":"folder","children":[{"label":"Africa","children":[{"label":"Kenya","value":"kenya"},{"label":"Ethiopia","value":"ethiopia"}]},{"label":"Americas","children":[{"label":"Brazil","value":"brazil"}]}]},{"label":"Reports","icon":"chart","value":"reports"}]'></hk-nav>`),
     ex('Collapsed and filtered', 'With `collapsed` only icons show and nested items open in a small panel. `filter` hides items that do not match.', `

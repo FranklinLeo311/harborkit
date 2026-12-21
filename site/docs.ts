@@ -6,6 +6,7 @@ import bench from './bench.json';
 import { GROUPS, PAGES } from './content';
 import type { Toc } from './component';
 import { copy, esc, fmt, h, heading, html, markdown, table } from './util';
+import { iconInspector, iconStudio } from './icon-studio';
 
 const VERSION = '0.1.0';
 const code = (lang: string, text: string, label?: string) => { const c = h('hk-code', { language: lang, ...(label ? { label } : {}) }) as any; c.code = text.trim(); return c as HTMLElement; };
@@ -409,16 +410,28 @@ function translations(toc: Toc[]): HTMLElement {
 }
 
 function icons(toc: Toc[]): HTMLElement {
-  const names = iconNames();
-  const a = article('Icons', `${names.length} icons drawn for a 16 by 16 grid, in the text colour. Click one to copy its markup. Add your own with \`registerIcons\`.`);
-  a.append(head(toc, 'all', 'All icons'));
-  const find = h('hk-input', { type: 'search', "aria-label": "Filter icons", placeholder: "Filter icons", clearable: true, class: 'ifind' });
-  const grid = h('div', { class: 'igrid', role: 'list' });
-  const draw = () => { const q = String((find as any).value ?? '').toLowerCase(); grid.replaceChildren(...names.filter(n => n.includes(q)).map(n => h('button', { type: 'button', role: 'listitem', class: 'ic', title: `Copy <hk-icon name="${n}">`, onclick: () => copy(`<hk-icon name="${n}"></hk-icon>`, `Copied ${n}`) }, h('hk-icon', { name: n, size: 22 }), h('span', {}, n)))); };
-  find.addEventListener('input', draw); draw(); a.append(find, grid);
-  a.append(head(toc, 'use', 'Use an icon'), tabs([['HTML', 'html', `<hk-icon name="bell"></hk-icon>\n<hk-icon name="bell" size="24" label="Notifications"></hk-icon>\n<hk-button icon="download">Export</hk-button>`], ['React', 'tsx', `import { Button, Icon } from 'harborkit/react';\n\n<Icon name="bell" size={24} label="Notifications" />\n<Button icon="download">Export</Button>`]]),
-    para('An icon without a `label` is hidden from screen readers, because it sits next to text that says the same thing.'));
-  a.append(head(toc, 'own', 'Add your own'), code('js', `import { registerIcons } from 'harborkit';\n\n// SVG path data for a 16 by 16 box, drawn with a 1.5 stroke.\nregisterIcons({\n  bean: 'M8 2c3 0 5 3 5 6s-2 6-5 6-5-3-5-6 2-6 5-6zM8 3c-1 3 1 7 0 10',\n});`));
+  const builtIn = iconNames().filter(n => !n.startsWith('my-')).length;
+  const a = article('Icons', `Over 25,000 icons: ${builtIn} drawn for HarborKit, plus four free icon packs from the \`harboricon\` package that load on demand, a few kilobytes at a time. Give any icon a colour, size, line width, turn or tile, or draw your own in the Icon Studio.`);
+  const count = h('span', {}, '25,781');
+  a.append(head(toc, 'all', 'Find an icon'), html(`<p>Search all <b class="icount"></b> icons. Pick one to see it large, change its look, and copy or download it. Only the rows in view are drawn, so scrolling stays smooth.</p>`));
+  a.querySelector('.icount')!.append(count);
+  ui.iconSets().then(s => { count.textContent = (s.reduce((n, x) => n + x.count, 0) + builtIn).toLocaleString('en'); }).catch(() => {});
+  const studio = iconStudio(), insp = iconInspector(n => studio.open(n));
+  const browser = h('hk-icon-browser', { id: 'icon-browser', height: '440px', value: 'tabler:rocket' }) as any;
+  browser.addEventListener('select', (e: CustomEvent) => { insp.show(e.detail); insp.el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  insp.show('tabler:rocket');
+  a.append(browser, insp.el);
+  a.append(head(toc, 'studio', 'Icon Studio'), para('Draw an icon of your own, or start from any icon and change it. Save it to use on this site straight away, download it as SVG or PNG, or copy the `registerIcons` code for your app.'), studio.el);
+  a.append(head(toc, 'use', 'Use an icon'), tabs([['HTML', 'html', `<!-- Built-in -->\n<hk-icon name="bell"></hk-icon>\n<!-- From a pack: prefix:name, fetched on first use -->\n<hk-icon name="tabler:rocket" size="32" color="#c2410c"></hk-icon>\n<hk-icon name="lucide:loader-circle" spin label="Loading"></hk-icon>\n<hk-icon name="mdi:account" background="#e6f2ee" color="#1d6b57" shape="circle" size="24"></hk-icon>\n<!-- Every icon prop of every component takes pack names too -->\n<hk-button icon="ph:download-simple-bold">Export</hk-button>`], ['React', 'tsx', `import { Button, Icon } from 'harborkit/react';\n\n<Icon name="tabler:rocket" size={32} color="#c2410c" />\n<Icon name="lucide:loader-circle" spin label="Loading" />\n<Button icon="ph:download-simple-bold">Export</Button>`]]),
+    para('An icon without a `label` is hidden from screen readers, because it sits next to text that says the same thing.'),
+    table(['Property', 'What it does'], [['`name`', 'Built-in name, or `prefix:name` from a pack'], ['`size`', 'Pixels, 16 by default'], ['`color`', 'Any CSS colour; without it the text colour'], ['`stroke`', 'Line width of outline icons, in the icon\'s own grid units'], ['`rotate`', 'Degrees'], ['`flip`', '`h`, `v` or `hv`'], ['`spin`', 'Turns round and round, for loading'], ['`background` and `shape`', 'A tile behind the icon: `rounded`, `circle` or `square`'], ['`label`', 'Words for screen readers']].map(r => r.map(fmt))));
+  a.append(head(toc, 'packs', 'Icon packs and licences'), para('The packs are free icon sets made by other people, rebuilt into small files by first letter, so a page fetches only what it shows. Their licences allow use in any project, including commercial ones; keep the licence notices (they ship in the `harboricon` package, folder `licenses`).'));
+  const packs = h('div'); a.append(packs);
+  ui.iconSets().then(s => packs.replaceChildren(table(['Prefix', 'Set', 'Icons', 'Style', 'Licence'], s.map(x => [`<code>${esc(x.prefix)}:</code>`, `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a> by ${esc(x.author)}`, x.count.toLocaleString('en'), esc(x.about), `<a href="${esc(x.licenseUrl)}" target="_blank" rel="noopener">${esc(x.license)}</a>`])))).catch(() => packs.replaceChildren(para('The icon list could not be loaded.')));
+  a.append(head(toc, 'offline', 'Serve the icons yourself'), para('The pack files live in their own npm package, `harboricon`, so `harborkit` stays small. By default they come from its jsDelivr copy and nothing needs installing. To keep every request on your own site, run `npm install harboricon`, copy `node_modules/harboricon/icons` into your public folder and point HarborKit at it, or bundle a whole pack into your app.'),
+    code('js', `// npm install harboricon\nimport { setIconBase, registerIconSet } from 'harborkit';\n\n// 1. Files copied from node_modules/harboricon/icons to /icons on your site\nsetIconBase('/icons/');\n\n// 2. Or bundle one pack (about 1-5 MB, no requests at all)\nimport tabler from 'harboricon/icons/tabler.json';\nregisterIconSet('tabler', tabler);`));
+  a.append(head(toc, 'own', 'Add your own'), code('js', `import { registerIcons } from 'harborkit';\n\nregisterIcons({\n  // Path data for a 16 by 16 box, drawn with a 1.5 stroke, like the built-in icons\n  bean: 'M8 2c3 0 5 3 5 6s-2 6-5 6-5-3-5-6 2-6 5-6zM8 3c-1 3 1 7 0 10',\n  // Any SVG markup on any grid, for example from the Icon Studio or a design tool\n  'my-logo': { width: 24, height: 24, body: '<circle cx="12" cy="12" r="9" fill="currentColor"/>' },\n});`),
+    para('Then use it like any other icon: `<hk-icon name="my-logo">`, `<hk-button icon="bean">`. Use `currentColor` in the markup so the icon follows the colour it is given. For a form field that picks an icon, see the Icon picker component.'));
   return a;
 }
 

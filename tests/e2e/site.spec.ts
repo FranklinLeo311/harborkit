@@ -33,7 +33,7 @@ test('accessibility: home, component pages, guides and playground in light and d
   for (const r of ['#/', '#/components', '#/components/button', '#/components/form', '#/components/select', '#/components/calendar', '#/components/list', '#/components/grid', '#/docs/getting-started', '#/docs/theming', '#/docs/icons', '#/playground']) { await open(page, r); await page.waitForTimeout(300); await axe(page, r); }
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   for (const r of ['#/', '#/components/button', '#/components/alert', '#/docs/theming']) { await open(page, r); await page.waitForTimeout(300); await axe(page, `dark ${r}`); }
-  await open(page, '#/components/button'); await page.locator('#variants').getByRole('button', { name: 'Show code' }).click(); await axe(page, 'code open');
+  await open(page, '#/components/button'); await page.locator('#variants').getByRole('button', { name: 'Show code' }).click(); await page.evaluate(() => Promise.all(document.getAnimations({ subtree: true } as any).map(a => a.finished.catch(() => {})))); await page.waitForTimeout(200); await axe(page, 'code open');
 });
 
 test('sidebar, top links, previous / next and not found', async ({ page }) => {
@@ -74,8 +74,10 @@ test('example card: code tabs for four stacks, remembered choice, copy, deep lin
   await tabs.getByRole('tab', { name: 'Angular' }).click(); await expect(card.getByRole('tabpanel')).toContainText('CUSTOM_ELEMENTS_SCHEMA');
   await tabs.getByRole('tab', { name: 'React' }).click();
   // Scripted example: HTML and React only; the React tab is chosen because it was the last choice.
-  const loading = page.locator('#loading-and-disabled'); await loading.getByRole('button', { name: 'Show code' }).click();
-  await expect(loading.locator('hk-tabs').getByRole('tab')).toHaveText(['HTML', 'React']);
+  // Opening the first panel moves the cards below it; wait for that before clicking the next one.
+  await page.evaluate(() => Promise.all(document.getAnimations({ subtree: true } as any).map(a => a.finished.catch(() => {}))));
+  const loading = page.locator('#loading-and-disabled');
+  await expect(async () => { if (!(await loading.getByRole('button', { name: 'Hide code' }).count())) await loading.getByRole('button', { name: 'Show code' }).click(); await expect(loading.locator('hk-tabs').getByRole('tab')).toHaveText(['HTML', 'React'], { timeout: 1500 }); }).toPass({ timeout: 10_000 });
   await expect(loading.getByRole('tabpanel')).toContainText('useState');
   if (browserName === 'chromium') {
     await loading.locator('.ex-a').getByRole('button', { name: 'Copy code' }).click();
@@ -194,9 +196,10 @@ test('translations and icons pages work', async ({ page, browserName }) => {
   await page.locator('#try ~ hk-segmented').getByText('English').click();
   await expect(page.locator('.tr-demo hk-select').getByRole('combobox')).toHaveAttribute('placeholder', 'Choose');
   await open(page, '#/docs/icons');
-  const all = await page.locator('.ic').count(); expect(all).toBeGreaterThan(50);
-  await page.locator('.ifind').getByRole('searchbox').fill('zoom'); await expect(page.locator('.ic')).toHaveCount(2);
-  if (browserName === 'chromium') { await page.locator('.ic').first().click(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<hk-icon name="zoom-in"></hk-icon>'); }
+  const br = page.locator('#icon-browser'); await expect(br.locator('#n')).toHaveText(/25,\d{3} icons/);
+  await br.locator('#q').fill('zoom-in'); await expect(br.locator('[data-n="zoom-in"]')).toBeVisible();
+  await br.locator('[data-n="zoom-in"]').click(); await expect(page.locator('#icon-inspector .insp-name')).toHaveText('zoom-in');
+  if (browserName === 'chromium') { await page.locator('#insp-copy').click(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<hk-icon name="zoom-in" size="64"></hk-icon>'); }
 });
 
 // ---- the new components, through their docs examples ---------------------------------------------

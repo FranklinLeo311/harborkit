@@ -6,7 +6,7 @@
 
 **[Documentation and live examples](https://harborkit.vercel.app)** · [All components](https://harborkit.vercel.app/components) · [Playground](https://harborkit.vercel.app/playground) · [GitHub](https://github.com/FranklinLeo311/harborkit) · [npm](https://www.npmjs.com/package/harborkit)
 
-Free, MIT-licensed UI components: 80 elements and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
+Free, MIT-licensed UI components: 88 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
 
 They are standard web components, so they work in React, Vue, Angular, Svelte and plain HTML, including pages made by Python, Java, PHP, .NET, Go, Ruby or Rust.
 
@@ -74,7 +74,7 @@ Every tag starts with `hk-`. `import 'harborkit'` loads all of them except the g
 | What you load | gzip |
 |---|---|
 | Select, or date, with everything it needs | 10 kB |
-| All 80 elements | 67 kB as a script tag, 82 kB as modules |
+| All 88 elements | 67 kB as a script tag, 82 kB as modules |
 | Theme for React Native (`harborkit/native`) | 1.5 kB |
 | Data grid for React | 39 kB |
 | Data grid for any page | 51 kB |
@@ -100,6 +100,7 @@ setTheme({ accent: '#27407a', radius: 6, controlHeight: 40, mode: 'auto' });    
 setTheme({ accent: '#a8482a' }, document.querySelector('#sidebar'));                // one part of it
 setLabels({ 'No matches': 'Aucun résultat', 'Choose': 'Choisir' });                // before the page draws
 registerIcons({ leaf: 'M3 13C3 6 8 3 13 3c0 6-3 10-10 10' });                       // 16 by 16 path data
+// Over 25,000 more icons by name, fetched on first use: <hk-icon name="tabler:rocket" color="#c2410c">
 ```
 
 Every element also takes `theme` (its own theme), `styles` (CSS inside it) and `animation`. `customize()` changes one kind of element everywhere, live, and `setup` adds behaviour. Classes can be extended and registered under a new tag with `define()`.
