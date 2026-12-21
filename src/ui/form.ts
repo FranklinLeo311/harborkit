@@ -56,4 +56,30 @@ export class HkForm extends Hk {
     for (const b of this.querySelectorAll<any>('hk-button[type=submit]')) b.loading = this.busy;
   }
 }
+/**
+ * The row of buttons at the end of a form. With `sticky` it stays at the bottom of the window (or of the dialog, drawer or box that scrolls)
+ * while the form is longer than the screen, so Save is always in reach; it gets a line and a shadow while it floats.
+ * Put buttons in it; the `start` slot holds text on the other side, such as "3 unsaved changes".
+ */
+export class HkFormActions extends Hk {
+  static props = { sticky: ['b'], align: ['s', 'end'], offset: ['n', 0] } as any;
+  static css = `:host{display:flex;flex-wrap:wrap;align-items:center;gap:10px;grid-column:1/-1}.s{flex:1;min-width:0;color:var(--hk-muted)}.b{display:flex;flex-wrap:wrap;gap:10px}
+:host([align=start]) .b{order:-1}:host([align=start]) .s{text-align:end}:host([align=center]){justify-content:center}:host([align=center]) .s{flex:none}:host([align=stretch]) .b{flex:1}:host([align=stretch]) ::slotted(*){flex:1}
+:host([sticky]){position:sticky;bottom:calc(var(--o,0px) - 1px);z-index:6;padding:12px 0 13px;background:var(--hk-form-actions-bg,var(--hk-surface));border-top:1px solid transparent;transition:border-color var(--hk-duration),box-shadow var(--hk-duration)}
+:host([stuck]){border-top-color:var(--hk-line);box-shadow:0 -10px 20px -14px light-dark(#0b1a1466,#000c);padding-inline:var(--hk-form-actions-pad,0)}`;
+  /** Keep the buttons in view at the bottom while the form scrolls. */ declare sticky: boolean;
+  /** Where the buttons go: `end` (default), `start`, `center` or `stretch` (full width, good on phones). */ declare align: 'end' | 'start' | 'center' | 'stretch';
+  /** Space below the bar while it floats, in pixels, for example above a bottom navigation bar. */ declare offset: number;
+  private frame = 0;
+  private check = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => {
+    // It floats when it sits above the place it would have in the form (the end of its parent).
+    const p = this.parentElement; if (!this.sticky || !p) { this.removeAttribute('stuck'); return; }
+    this.toggleAttribute('stuck', p.getBoundingClientRect().bottom - this.getBoundingClientRect().bottom > 2);
+  }); };
+  protected build() { this.root.innerHTML = '<div class="s" part="start"><slot name="start"></slot></div><div class="b" part="buttons"><slot></slot></div>'; }
+  protected mounted() { document.addEventListener('scroll', this.check, { capture: true, passive: true }); addEventListener('resize', this.check, { passive: true }); this.check(); }
+  protected unmounted() { document.removeEventListener('scroll', this.check, { capture: true }); removeEventListener('resize', this.check); cancelAnimationFrame(this.frame); }
+  protected update() { this.style.setProperty('--o', `${this.offset}px`); this.setAttribute('role', 'group'); if (!this.getAttribute('aria-label')) this.setAttribute('aria-label', t('Form actions')); this.check(); }
+}
 define('hk-form', HkForm);
+define('hk-form-actions', HkFormActions);

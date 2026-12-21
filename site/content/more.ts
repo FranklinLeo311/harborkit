@@ -113,7 +113,7 @@ export const DISPLAY_MORE = [
 ];
 
 export const LAYOUT_MORE = [
-  page('layout', 'Layout', 'App layout', ['hk-layout'], 'layers', 'An app frame: header, side menu, content and footer. The side menu folds to icons, and becomes a slide-in panel on narrow screens.', ['Use it as the outer frame of an app. A `hk-nav` in the side menu folds with it.'], [
+  page('layout', 'Layout', 'App layout', ['hk-layout'], 'layers', 'An app frame: header, side menu, content, a second column and footer, plus a rail and a bottom bar. The side menu folds to icons, and becomes a slide-in panel on narrow screens. `preset` picks one of twelve shapes: see Layouts.', ['Use it as the outer frame of an app. A `hk-nav` in the side menu folds with it.', 'Start from a `preset` on the Layouts page, where a builder writes the code for you.'], [
     ex('Basic', 'Press the menu button to fold the side menu. Below `breakpoint` (here 640 pixels) it slides in over the page instead.', `
       <div style="height:380px;border:1px solid var(--hk-line);border-radius:10px;overflow:hidden">
         <hk-layout breakpoint="640" style="height:100%">
@@ -125,6 +125,28 @@ export const LAYOUT_MORE = [
           <h3 style="margin:0 0 8px">Orders</h3>
           <hk-text tone="muted">Four orders waiting to be roasted.</hk-text>
           <span slot="footer">© 2026 Roastery</span>
+        </hk-layout>
+      </div>`, { wide: true }),
+    ex('Presets and options', '`preset` picks one of twelve shapes (see the Layouts page for all of them and a builder). Here `holy-grail` adds a second column from `slot="aside"`; `gap` turns the regions into cards, and `side="end"` moves the side menu to the right.', `
+      <div style="height:360px;border:1px solid var(--hk-line);border-radius:10px;overflow:hidden">
+        <hk-layout preset="holy-grail" side="end" gap="8" breakpoint="640" sider-width="200" aside-width="200" style="height:100%">
+          <hk-navbar slot="header" flat value="orders" items='[{"label":"Orders","value":"orders"},{"label":"Stock","value":"stock"},{"label":"Reports","value":"reports"}]'><b slot="brand">Roastery</b></hk-navbar>
+          <hk-nav slot="sider" value="open" items='[{"label":"Open","value":"open","icon":"cart","badge":4},{"label":"Shipped","value":"shipped","icon":"check"}]'></hk-nav>
+          <h3 style="margin:0 0 8px">Orders</h3>
+          <hk-text tone="muted">Four orders waiting to be roasted.</hk-text>
+          <div slot="aside"><b>Order 1042</b><p style="margin:6px 0 0;color:var(--hk-muted)">Kenya AA, 2 kg.</p></div>
+          <span slot="footer">© 2026 Roastery</span>
+        </hk-layout>
+      </div>`, { wide: true }),
+    ex('Rail and bottom bar', 'Fill `slot="rail"` with a `hk-navrail` for a narrow bar of icons, and `slot="bottom"` with a `hk-bottom-nav`: it shows only on narrow screens (below `breakpoint`), where it replaces the rail. `hide` leaves out regions you filled, such as `hide="footer"`.', `
+      <div style="height:340px;border:1px solid var(--hk-line);border-radius:10px;overflow:hidden">
+        <hk-layout breakpoint="640" hide="footer" style="height:100%">
+          <hk-stack slot="header" row justify="space-between" align="center"><b>Roastery</b><hk-avatar name="Ana Lima" size="28"></hk-avatar></hk-stack>
+          <hk-navrail slot="rail" value="orders" items='[{"label":"Home","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart","badge":4},{"label":"Reports","value":"reports","icon":"chart"}]'></hk-navrail>
+          <h3 style="margin:0 0 8px">Orders</h3>
+          <hk-text tone="muted">Make the window narrow to swap the rail for the bottom bar.</hk-text>
+          <span slot="footer">Hidden by hide="footer"</span>
+          <hk-bottom-nav slot="bottom" value="orders" items='[{"label":"Home","icon":"home","value":"home"},{"label":"Orders","icon":"cart","value":"orders","badge":4},{"label":"Reports","icon":"chart","value":"reports"}]'></hk-bottom-nav>
         </hk-layout>
       </div>`, { wide: true }),
   ]),

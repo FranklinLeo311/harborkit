@@ -9,6 +9,7 @@ import { closeCustomize, componentPage, type Toc } from './component';
 import { DOCS, docPage, home, overview } from './docs';
 import { playground } from './playground';
 import { reduced } from './util';
+import { paletteSwitcher } from './palette';
 import { enter } from './motion';
 import { versions } from './convert';
 import api from 'virtual:api';
@@ -34,6 +35,7 @@ shell.innerHTML = `<header class="top">
   <div class="search"><hk-select id="site-search" searchable placeholder="Search" aria-label="Search components and guides" size="sm"></hk-select><kbd class="sk" aria-hidden="true">Ctrl K</kbd></div>
   <nav class="links" aria-label="Sections">${NAV_LINKS.map(([t, href, k]) => `<a href="${href}" data-k="${k}">${t}</a>`).join('')}</nav>
   <span class="ver" title="Version">${__HK_VERSION__}</span>
+  <hk-tooltip text="Colours" side="bottom"><button id="site-palette" class="palb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Colours"><span aria-hidden="true"></span></button></hk-tooltip>
   <hk-tooltip text="Dark mode" side="bottom"><hk-button id="site-mode" variant="plain" icon="moon" label="Dark mode" pressed="false"></hk-button></hk-tooltip>
   <hk-tooltip text="Right to left" side="bottom"><hk-button id="site-dir" variant="plain" icon="globe" label="Right to left" pressed="false"></hk-button></hk-tooltip>
 </header>
@@ -69,7 +71,9 @@ $('#site-mode').addEventListener('click', () => {
 });
 $('#site-dir').addEventListener('click', () => { document.dir = document.dir === 'rtl' ? 'ltr' : 'rtl'; localStorage.setItem('hk-site-dir', document.dir); applyDir(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-document.addEventListener('site-theme', () => { document.documentElement.dataset.mode = isDark() ? 'dark' : 'light'; const b = $('#site-mode'); b.setAttribute('pressed', String(isDark())); b.icon = isDark() ? 'sun' : 'moon'; });
+// The Theming page and the palette switcher save the theme, then fire this.
+document.addEventListener('site-theme', () => { applyTheme(); const ed = $('#theme-editor'); if (ed && JSON.stringify(ed.value) !== JSON.stringify(stored())) ed.value = stored(); });
+paletteSwitcher($('#site-palette'));
 document.dir = localStorage.getItem('hk-site-dir') === 'rtl' ? 'rtl' : 'ltr';
 applyTheme(); applyDir();
 

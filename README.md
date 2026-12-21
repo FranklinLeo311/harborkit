@@ -6,7 +6,7 @@
 
 **[Documentation and live examples](https://harborkit.vercel.app)** · [All components](https://harborkit.vercel.app/components) · [Playground](https://harborkit.vercel.app/playground) · [GitHub](https://github.com/FranklinLeo311/harborkit) · [npm](https://www.npmjs.com/package/harborkit)
 
-Free, MIT-licensed UI components: 88 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
+Free, MIT-licensed UI components: 91 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
 
 They are standard web components, so they work in React, Vue, Angular, Svelte and plain HTML, including pages made by Python, Java, PHP, .NET, Go, Ruby or Rust.
 
@@ -73,8 +73,8 @@ Every tag starts with `hk-`. `import 'harborkit'` loads all of them except the g
 
 | What you load | gzip |
 |---|---|
-| Select, or date, with everything it needs | 10 kB |
-| All 88 elements | 67 kB as a script tag, 82 kB as modules |
+| Select, or date, with everything it needs | 17 kB |
+| All 91 elements (charts and colour picker included) | 125 kB as a script tag, 145 kB as modules |
 | Theme for React Native (`harborkit/native`) | 1.5 kB |
 | Data grid for React | 39 kB |
 | Data grid for any page | 51 kB |

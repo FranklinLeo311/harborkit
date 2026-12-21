@@ -7,8 +7,10 @@ import { GROUPS, PAGES } from './content';
 import type { Toc } from './component';
 import { copy, esc, fmt, h, heading, html, markdown, table } from './util';
 import { iconInspector, iconStudio } from './icon-studio';
+import { paletteCards, stored } from './palette';
 
-const VERSION = '0.1.0';
+import pkg from '../package.json';
+const VERSION = pkg.version;
 const code = (lang: string, text: string, label?: string) => { const c = h('hk-code', { language: lang, ...(label ? { label } : {}) }) as any; c.code = text.trim(); return c as HTMLElement; };
 const para = (s: string) => html(`<p>${fmt(s)}</p>`);
 const head = (toc: Toc[], id: string, label: string, level: 2 | 3 = 2) => { toc.push({ id, label, level: level === 2 ? 1 : 2 }); return heading(level, id, label); };
@@ -222,8 +224,10 @@ export class OrderComponent {
 }
 
 function theming(toc: Toc[]): HTMLElement {
-  const a = article('Theming', 'One settings object controls colours for light and dark, fonts, sizes, corner radius, shadows, motion and scrollbars. Change it below: this whole site follows, so you can see the result on every page. Your choice is saved in this browser.');
-  a.append(head(toc, 'editor', 'Try it'));
+  const a = article('Theming', 'One settings object controls colours for light and dark, fonts, sizes, corner radius, shadows, motion and scrollbars. Start from a palette, or from your own brand colour, then fine-tune below. This whole site follows, so you can see the result on every page. Your choice is saved in this browser.');
+  a.append(head(toc, 'palettes', 'Palettes'), para('Each palette sets every colour for light and dark mode, so it works with `mode` set to light, dark or auto. Every text colour reads at 4.5:1 or better on its background. Choose one to restyle the site; the colour button at the top of the page does the same from anywhere.'), paletteCards());
+  a.append(code('js', `import { setTheme, THEME_PRESETS, themeFromAccent } from 'harborkit';\n\nsetTheme(THEME_PRESETS.Ocean);                 // a ready-made palette\nsetTheme({ ...THEME_PRESETS.Rose, mode: 'dark' }); // with a mode\nsetTheme(themeFromAccent('#7a3cff'));           // light and dark from one brand colour`));
+  a.append(head(toc, 'editor', 'Fine-tune'));
   const ed = h('hk-appearance', { id: 'theme-editor' }) as any; ed.value = JSON.parse(localStorage.getItem('hk-site-theme') ?? '{}');
   const preview = html(`<div class="tprev"><hk-card heading="Preview">
       <hk-stack gap="14">
@@ -239,6 +243,9 @@ function theming(toc: Toc[]): HTMLElement {
   const out = tabs([['JavaScript', 'js', ''], ['CSS', 'css', ''], ['JSON', 'json', '']]);
   const draw = (t: any) => { const [js, css, json] = [...out.querySelectorAll<any>('hk-code')]; js.code = `import { setTheme } from 'harborkit';\n\nsetTheme(${JSON.stringify(t, null, 2)});`; json.code = JSON.stringify(t, null, 2); css.code = `/* The same look without JavaScript: paste into your stylesheet. */\n${tokenCss()}`; };
   ed.addEventListener('change', (e: Event) => { if (e.target !== ed) return; localStorage.setItem('hk-site-theme', JSON.stringify((e as CustomEvent).detail)); draw((e as CustomEvent).detail); document.dispatchEvent(new CustomEvent('site-theme')); });
+  // A palette chosen in the cards or the header updates the editor (main.ts) and the code here.
+  const follow = () => { if (!out.isConnected) { document.removeEventListener('site-theme', follow); return; } draw(stored()); };
+  document.addEventListener('site-theme', follow);
   a.append(head(toc, 'code', 'Use it in your app'), para('Copy the settings into your app. Store only what changed: anything left out uses the defaults, so later improvements reach you.'), out);
   queueMicrotask(() => draw(ed.value ?? {}));
   a.append(head(toc, 'settings', 'All settings'), table(['Setting', 'Group', 'Kind', 'Default', 'CSS variable'], Object.entries(THEME_SPEC).map(([k, f]: [string, any]) => [`<code>${k}</code>`, esc(f.group ?? ''), esc(f.kind === 'choice' ? (f.options ?? []).join(' | ') : f.kind === 'number' ? `number ${f.min}–${f.max}` : f.kind), `<code>${esc(String(f.value))}</code>`, f.kind === 'color' || f.kind === 'number' ? `<code>--hk-${k.replace(/[A-Z]/g, (c: string) => '-' + c.toLowerCase())}</code>` : '–']), 'api'));
@@ -334,13 +341,40 @@ function animations(toc: Toc[]): HTMLElement {
   const names = Object.keys(ui.ANIMATIONS);
   const a = article('Animations', `${names.length} animations, played with the Web Animations API. Pick one per element with \`animation="…"\`, for a kind of element with \`customize()\`, or play one at any time with \`play()\` or \`animate()\`. They follow the theme's \`duration\` and are skipped when the device asks for reduced motion or the theme sets \`animate: false\`.`);
   a.append(head(toc, 'gallery', 'Try them'));
+  if (ui.reducedMotion()) a.append(html(`<hk-alert tone="warn" class="an-note" heading="Your device asks for less motion">Animation effects are turned off in your system settings (on Windows: Settings › Accessibility › Visual effects › Animation effects). HarborKit respects that, so animations that would play by themselves are skipped for you. The Play buttons on this page still play, because you asked for them.</hk-alert>`));
+  const bar = html(`<div class="an-bar">
+    <hk-segmented id="an-speed" label="Speed" options='[{"value":"0.5","label":"Slow"},{"value":"1","label":"Normal"},{"value":"2","label":"Fast"}]' value="1"></hk-segmented>
+    <hk-select id="an-ease" label="Easing" value="smooth" options='[{"value":"smooth","label":"Smooth (default)"},{"value":"ease-out","label":"Ease out"},{"value":"linear","label":"Linear"},{"value":"spring","label":"Spring"}]' style="width:180px"></hk-select>
+    <hk-switch id="an-loop">Repeat</hk-switch>
+    <hk-button id="an-all" icon="play">Play all</hk-button>
+    <hk-button id="an-stop" variant="outline" icon="pause">Stop</hk-button>
+  </div>`);
+  const EASE: Record<string, string> = { smooth: 'cubic-bezier(.2,.8,.2,1)', 'ease-out': 'ease-out', linear: 'linear', spring: 'cubic-bezier(.34,1.56,.64,1)' };
+  const setting = () => {
+    const speed = +((bar.querySelector('#an-speed') as any).value || 1), loop = (bar.querySelector('#an-loop') as any).checked;
+    return { easing: EASE[(bar.querySelector('#an-ease') as any).value] ?? EASE.smooth, iterations: loop ? Infinity : 1, speed };
+  };
+  const BASE: Record<string, number> = { bounce: 900, shake: 700, pulse: 700, pop: 600, flip: 650 };
   const grid = h('div', { class: 'anims' });
+  const things: [string, HTMLElement][] = [];
+  const run = (n: string, el: HTMLElement, delay = 0) => { const o = setting(); ui.animate(el, n, { force: true, easing: o.easing, iterations: o.iterations, duration: (BASE[n] ?? 520) / o.speed, delay }); };
   for (const n of names) {
-    const card = h('hk-card', { class: 'anim', animation: n }) as any;
-    card.append(h('div', { class: 'anim-in' }, h('b', {}, n), h('hk-button', { size: 'sm', variant: 'soft', icon: 'play', onclick: () => card.play() }, 'Play')));
-    grid.append(card);
+    const thing = h('div', { class: 'an-thing', 'aria-hidden': 'true' }); thing.innerHTML = '<span></span><span></span><span></span>';
+    const stage = h('button', { class: 'an-stage', type: 'button', 'aria-label': `Play ${n}`, onclick: () => run(n, thing) }, thing);
+    const card = h('hk-card', { class: 'anim' });
+    card.append(stage, h('div', { class: 'anim-in' }, h('b', {}, n), h('code', {}, `animation="${n}"`), h('hk-button', { size: 'sm', variant: 'soft', icon: 'play', onclick: () => run(n, thing) }, 'Play')));
+    grid.append(card); things.push([n, thing]);
   }
-  a.append(grid, para('`bounce`, `shake` and `pulse` draw attention to something already on screen, for example `shake` on a field with an error. The others show something appearing.'));
+  bar.querySelector('#an-all')!.addEventListener('click', () => things.forEach(([n, el], i) => run(n, el, i * 90)));
+  bar.querySelector('#an-stop')!.addEventListener('click', () => things.forEach(([, el]) => el.getAnimations().forEach(x => x.cancel())));
+  a.append(bar, grid, para('Press a stage or its Play button. Speed, easing and repeat above change how the demo plays; in code they are the options of `animate(el, name, { duration, easing, iterations })`. `bounce`, `shake` and `pulse` draw attention to something already on screen, for example `shake` on a field with an error. The others show something appearing.'));
+  a.append(code('js', `import { animate, reducedMotion } from 'harborkit';
+
+animate(card, 'pop');                                      // follows the theme and the device setting
+animate(card, 'slide-up', { duration: 400, easing: 'ease-out' });
+animate(bell, 'shake', { iterations: 3 });
+animate(card, 'zoom', { force: true });                    // plays even with reduced motion: only when the person asked
+if (reducedMotion()) { /* the device asks for less motion */ }`, 'JavaScript'));
   a.append(head(toc, 'where', 'Where they play'), table(['Element', 'Plays'], [
     ['Most elements', 'When the element is added to the page, and each time `play()` is called.'],
     ['Select, date, time, colour, menu, popover, tooltip, popconfirm', 'Each time the panel opens.'],

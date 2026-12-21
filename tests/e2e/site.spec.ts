@@ -33,7 +33,7 @@ test('accessibility: home, component pages, guides and playground in light and d
   for (const r of ['#/', '#/components', '#/components/button', '#/components/form', '#/components/select', '#/components/calendar', '#/components/list', '#/components/grid', '#/docs/getting-started', '#/docs/theming', '#/docs/icons', '#/playground']) { await open(page, r); await page.waitForTimeout(300); await axe(page, r); }
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   for (const r of ['#/', '#/components/button', '#/components/alert', '#/docs/theming']) { await open(page, r); await page.waitForTimeout(300); await axe(page, `dark ${r}`); }
-  await open(page, '#/components/button'); await page.locator('#variants').getByRole('button', { name: 'Show code' }).click(); await page.evaluate(() => Promise.all(document.getAnimations({ subtree: true } as any).map(a => a.finished.catch(() => {})))); await page.waitForTimeout(200); await axe(page, 'code open');
+  await open(page, '#/components/button'); await page.locator('#variants').getByRole('button', { name: 'Show code' }).click(); await page.evaluate(() => Promise.all((document as any).getAnimations({ subtree: true }).map((a: Animation) => a.finished.catch(() => {})))); await page.waitForTimeout(200); await axe(page, 'code open');
 });
 
 test('sidebar, top links, previous / next and not found', async ({ page }) => {
@@ -75,7 +75,7 @@ test('example card: code tabs for four stacks, remembered choice, copy, deep lin
   await tabs.getByRole('tab', { name: 'React' }).click();
   // Scripted example: HTML and React only; the React tab is chosen because it was the last choice.
   // Opening the first panel moves the cards below it; wait for that before clicking the next one.
-  await page.evaluate(() => Promise.all(document.getAnimations({ subtree: true } as any).map(a => a.finished.catch(() => {}))));
+  await page.evaluate(() => Promise.all((document as any).getAnimations({ subtree: true }).map((a: Animation) => a.finished.catch(() => {}))));
   const loading = page.locator('#loading-and-disabled');
   await expect(async () => { if (!(await loading.getByRole('button', { name: 'Hide code' }).count())) await loading.getByRole('button', { name: 'Show code' }).click(); await expect(loading.locator('hk-tabs').getByRole('tab')).toHaveText(['HTML', 'React'], { timeout: 1500 }); }).toPass({ timeout: 10_000 });
   await expect(loading.getByRole('tabpanel')).toContainText('useState');
@@ -127,7 +127,10 @@ test('theming: a preset restyles the site and the code updates', async ({ page }
   await open(page, '#/docs/theming');
   const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hk-accent'));
   const before = await accent();
-  await page.locator('#theme-editor').getByRole('button', { name: 'Clay' }).click();
+  const clay = page.locator('#theme-editor').getByRole('button', { name: 'Clay' });
+  await clay.scrollIntoViewIfNeeded(); await page.waitForTimeout(150);
+  await page.evaluate(() => Promise.all((document as any).getAnimations({ subtree: true }).filter((a: Animation) => a.effect?.getTiming().iterations !== Infinity).map((a: Animation) => a.finished.catch(() => {}))));
+  await clay.click();
   await expect.poll(accent).not.toBe(before);
   await expect(page.locator('#code ~ hk-tabs hk-code').first()).toContainText('#a8482a');
   await open(page, '#/components/button');
@@ -446,8 +449,8 @@ test('customize() changes a kind everywhere, live, and can be undone; classes ca
 test('animations: page plays each one; overlays animate on open; reduced motion skips', async ({ page }) => {
   await open(page, '#/docs/animations');
   await expect(page.locator('.anim')).toHaveCount(11);
-  await page.locator('.anim', { hasText: 'shake' }).getByRole('button', { name: 'Play' }).click();
-  expect(await page.evaluate(() => document.querySelector('.anim:nth-child(10)')!.getAnimations().length)).toBeGreaterThan(0);
+  await page.locator('.anim', { hasText: 'shake' }).getByRole('button', { name: 'Play', exact: true }).click();
+  expect(await page.evaluate(() => document.querySelector('.anim:nth-child(10) .an-thing')!.getAnimations().length)).toBeGreaterThan(0);
   await page.locator('.cz-demo hk-select').click();
   await expect.poll(() => page.evaluate(() => (document.querySelector('.cz-demo hk-select') as any).shadowRoot.querySelector('.pop').getAnimations().length)).toBeGreaterThan(0);
   await page.keyboard.press('Escape');
@@ -525,7 +528,7 @@ for (const [w, h] of [[390, 844], [768, 1024], [1440, 900]]) {
         }
         const boxes = document.querySelectorAll('#site-main hk-form, #site-main hk-columns, #site-main hk-stack, #site-main .why-charts, #site-main .features, #site-main .showcase');
         for (const c of boxes) {
-          const kids = [...c.children].filter(e => { const s = getComputedStyle(e); return s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed' && !(e as HTMLElement).slot && e.getBoundingClientRect().width > 0; });
+          const kids = [...c.children].filter(e => { const s = getComputedStyle(e); return s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed' && s.position !== 'sticky' && !(e as HTMLElement).slot && e.getBoundingClientRect().width > 0; });
           const r = kids.map(e => e.getBoundingClientRect());
           for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
             const a = r[i], b = r[j], x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);

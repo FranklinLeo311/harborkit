@@ -1,3 +1,4 @@
+import { contrastRatio, hslToRgb, mixColors, parseColor, rgbToHsl, toHex } from './color';
 /** One spec drives the defaults, the CSS variables, the sanitiser and the Appearance editor. */
 type Field =
   | { group: string; kind: 'color'; value: string; dark?: string }
@@ -79,8 +80,64 @@ export function themeVars(theme: GridTheme, dark: boolean): Record<string, strin
   return vars;
 }
 
+/** Options for themeFromAccent(). */
+export interface AccentThemeOptions {
+  /** The accent to start from in dark mode. Left out, a lighter shade of the brand colour is used. */ dark?: string;
+  /** How much of the brand hue tints surfaces, lines and text, 0 (neutral grey) to 1. Default 1 (a quiet tint). */ tint?: number;
+}
+/**
+ * A balanced theme, light and dark, from one brand colour: accent, text on the accent, surfaces, header, stripes,
+ * text, muted text, lines and control edges. The accent is darkened (light mode) or lightened (dark mode) until it
+ * reads at 4.5:1 or better on the surfaces, so any brand colour gives an accessible theme. Returns {} for a value that is not a colour.
+ */
+export function themeFromAccent(color: string, o: AccentThemeOptions = {}): GridTheme {
+  const brand = parseColor(color); if (!brand) return {};
+  const { h, s, l } = rgbToHsl(brand), k = Math.max(0, Math.min(1, o.tint ?? 1)), tint = (max: number) => Math.min(s, max) * k;
+  const hsl = (S: number, L: number, H = h) => toHex(hslToRgb({ h: H, s: S, l: L, a: 1 }), false);
+  const ok = (c: string, against: string[], min: number) => against.every(b => (contrastRatio(c, b) ?? 0) >= min);
+  /** Step lightness from `L` in direction `dir` until `pass` holds. */
+  const walk = (S: number, L: number, dir: 1 | -1, pass: (c: string) => boolean, H = h) => { let x = L; while (x >= 0 && x <= 100) { const c = hsl(S, x, H); if (pass(c)) return c; x += dir * 0.5; } return dir < 0 ? '#000000' : '#ffffff'; };
+  const fit = (start: string, surface: string, dir: 1 | -1, also: string[] = []) => {
+    const a = rgbToHsl(parseColor(start)!);
+    return walk(a.s, a.l, dir, c => ok(c, [surface, mixColors(c, surface, 0.14), mixColors(c, surface, 0.15), ...also], 4.6), a.h);
+  };
+  // Light: white page, a whisper of the brand hue in headers and lines.
+  const surface = '#ffffff', header = hsl(tint(24), 97.2), stripe = hsl(tint(24), 98.6), line = hsl(tint(18), 90.5);
+  const accent = fit(toHex(brand, false), surface, -1), sel = mixColors(accent, surface, 0.14);
+  const text = hsl(tint(28), 12), muted = walk(tint(12), 40, -1, c => ok(c, [surface, header, sel, mixColors(text, surface, 0.08)], 4.6));
+  const edge = walk(tint(10), 58, -1, c => ok(c, [surface, header], 3.1));
+  // Dark: deep tinted greys, a lighter accent with dark text on it.
+  const dSurface = hsl(tint(16), 9), dHeader = hsl(tint(16), 12.5), dStripe = hsl(tint(16), 10.6), dLine = hsl(tint(14), 20);
+  const dStart = o.dark && parseColor(o.dark) ? o.dark : hsl(Math.min(s, 72), Math.max(l, 66));
+  const dAccent = fit(dStart, dSurface, 1), dSel = mixColors(dAccent, dSurface, 0.14);
+  const dText = hsl(tint(16), 91.5), dMuted = walk(tint(10), 70, 1, c => ok(c, [dSurface, dHeader, dSel, mixColors(dText, dSurface, 0.08)], 4.6));
+  const dEdge = walk(tint(10), 48, 1, c => ok(c, [dSurface, dHeader], 3.1));
+  const dOn = walk(Math.min(s, 40), 10, -1, c => ok(c, [dAccent], 4.6));
+  return {
+    accent, onAccent: '#ffffff', surface, header, stripe, text, muted, line, edge,
+    dark: { accent: dAccent, onAccent: dOn, surface: dSurface, header: dHeader, stripe: dStripe, text: dText, muted: dMuted, line: dLine, edge: dEdge },
+  };
+}
+
+/**
+ * Ready-made looks. The colour palettes (Pine to Contrast) set colours only and cover light and dark, so they work with any `mode`;
+ * the last four are complete looks with their own fonts and shapes. Every text colour reads at 4.5:1 or better (scripts/contrast.mjs).
+ */
 export const THEME_PRESETS: Record<string, GridTheme> = {
+  /** The default Harbor green. */
   Pine: {},
+  Ocean: themeFromAccent('#1d5fbf', { dark: '#7ab3f2' }),
+  Indigo: themeFromAccent('#4542c9', { dark: '#a9abf7' }),
+  Violet: themeFromAccent('#6b3fc0', { dark: '#c6aaf4' }),
+  Rose: themeFromAccent('#b42850', { dark: '#f49ab3' }),
+  Amber: themeFromAccent('#9a5100', { dark: '#efb45c' }),
+  Teal: themeFromAccent('#0b6f74', { dark: '#62cfcc' }),
+  Slate: themeFromAccent('#384657', { dark: '#bccadb', tint: 0.6 }),
+  Contrast: {
+    accent: '#0038a8', onAccent: '#ffffff', surface: '#ffffff', header: '#f0f0f0', stripe: '#f6f6f6', text: '#000000', muted: '#333333', line: '#8c8c8c', edge: '#000000',
+    danger: '#a10000', info: '#0038a8', good: '#00591d', warn: '#663800', match: '#ffe600',
+    dark: { accent: '#ffd400', onAccent: '#000000', surface: '#000000', header: '#141414', stripe: '#0a0a0a', text: '#ffffff', muted: '#d9d9d9', line: '#737373', edge: '#ffffff', danger: '#ff8f85', info: '#8fbaff', good: '#7ce3a6', warn: '#ffc766', match: '#6b5600' },
+  },
   Night: { mode: 'dark', dark: { accent: '#f0b35a', onAccent: '#241703', surface: '#12141c', header: '#191c27', stripe: '#161923', line: '#282d3d', edge: '#747c96', muted: '#a7aec4' } },
   Clay: { mode: 'light', accent: '#a8482a', surface: '#fffdfa', header: '#f8efe7', line: '#ecdfd3', stripe: '#fdf8f3', text: '#2e211b', muted: '#6b574c', edge: '#9a8373', radius: 14, controlRadius: 10 },
   Ledger: { mode: 'light', accent: '#27407a', font: 'Georgia, "Times New Roman", serif', fontSize: 14, columnLines: true, stripes: true, radius: 2, controlRadius: 2, shadow: 'none', header: '#eef0f5', stripe: '#f7f8fb', line: '#d5dae6', edge: '#7b86a1', muted: '#4f5a73' },

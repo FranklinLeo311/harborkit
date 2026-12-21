@@ -1,4 +1,7 @@
-import { FIELD, FIELD_PROPS, Field, define, h, icon, stop, t, th } from './base';
+import { FIELD, FIELD_PROPS, Field, POP, define, float, h, icon, stop, t, th } from './base';
+import { colorName, formatColor, hslToRgb, hsvToRgb, isColor, parseColor, rgbToHsl, rgbToHsv, toHex, type ColorFormat, type Hsva, type Rgba } from '../react/color';
+export { parseColor, formatColor, convertColor, isColor, toHex, rgbToHsv, hsvToRgb, rgbToHsl, hslToRgb, contrastRatio, luminance, mixColors, colorName, type Rgba, type Hsva, type Hsla, type ColorFormat } from '../react/color';
+export { themeFromAccent, type AccentThemeOptions } from '../react/theme';
 
 /** Single-line text: text, email, url, tel, password, search, time. Slots: `start`, `end`. */
 export class HkInput extends Field {
@@ -126,15 +129,185 @@ export class HkUpload extends Field {
   protected update() { const i = this.control(); i.accept = this.accept; i.multiple = this.multiple; this.$('ul').replaceChildren(...this.files.map(f => { const b = h('button', { class: 'mini', type: 'button', 'aria-label': t('Remove {0}', f.name), onclick: () => this.keep(this.files.filter(x => x !== f)) }); b.append(icon('close', 14)); const li = h('li', {}, h('span', {}, f.name), h('small', {}, f.size < 1e6 ? `${Math.ceil(f.size / 1e3)} kB` : `${(f.size / 1e6).toFixed(1)} MB`), b); li.prepend(icon('file')); return li; })); this.sync(); if (this.problem) { const m = this.$('#m'); m.textContent = this.problem; m.className = 'msg err'; } }
   formResetCallback() { this.files = []; this.problem = ''; super.formResetCallback(); }
 }
-/** Colour as #rrggbb, with optional ready-made swatches. */
+const RECENT_KEY = 'hk-color-recent';
+const readRecent = (): string[] => { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string' && isColor(x)).slice(0, 16) : []; } catch { return []; } };
+const CHECKER = 'repeating-conic-gradient(#c5cbc8 0 25%,#fff 0 50%) 0 0/8px 8px';
+const PIPETTE = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.2 4.6l2.2 2.2M11.6 2.4a1.6 1.6 0 0 1 2.3 2.3l-1.7 1.7-2.3-2.3zM10 5.4 3.6 11.8l-.6 1.7.5.5 1.7-.6 6.4-6.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const lim = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const FORMATS: ColorFormat[] = ['hex', 'rgb', 'hsl'];
+/**
+ * A colour. The field shows a swatch and the value; the swatch opens a picker with a saturation and brightness area, hue and
+ * opacity sliders, HEX, RGB and HSL inputs, an eyedropper (where the browser has one), swatches and recent colours.
+ * Typed `#hex`, `rgb()` and `hsl()` are accepted. The value is `#rrggbb` unless `format` or `alpha` say otherwise.
+ */
 export class HkColor extends Field {
   static opens = true;
-  static props = { ...FIELD_PROPS, value: ['v', '#1d6b57'], swatches: ['j'] } as any;
-  static css = FIELD + `input[type=color]{flex:none;width:26px;height:26px;padding:0;border-radius:6px;overflow:hidden;cursor:pointer}::-webkit-color-swatch-wrapper{padding:0}::-webkit-color-swatch{border:1px solid var(--hk-edge);border-radius:6px}.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.set button{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px var(--hk-edge)}.set [aria-pressed=true]{outline:2px solid var(--hk-accent);outline-offset:2px}`;
-  declare swatches: string[] | undefined;
-  protected build() { this.frame(`<div class="box"><input type="color" id="p" aria-label="${th('Pick a colour')}"><input id="c" maxlength="7" spellcheck="false"></div><div class="set"></div>`); const p = this.$<HTMLInputElement>('#p'), c = this.control(); p.addEventListener('input', e => { stop(e); this.commit(p.value, 'input'); }); p.addEventListener('change', () => this.commit(p.value, 'change')); c.addEventListener('input', stop); c.addEventListener('change', () => { const v = (c.value[0] === '#' ? '' : '#') + c.value.trim().toLowerCase(); this.commit(/^#[0-9a-f]{3}$/.test(v) ? '#' + [...v.slice(1)].map(x => x + x).join('') : v); }); }
-  protected control() { return this.$<HTMLInputElement>('#c'); }
-  protected check() { return this.value && !/^#[0-9a-f]{6}$/i.test(this.value) ? t('Use a colour such as #1d6b57') : ''; }
-  protected update() { const v = String(this.value ?? ''); this.control().value = v; if (/^#[0-9a-f]{6}$/i.test(v)) this.$<HTMLInputElement>('#p').value = v; this.$('.set').replaceChildren(...(this.swatches ?? []).map(s => h('button', { type: 'button', style: `background:${/^#[0-9a-f]{3,8}$/i.test(s) ? s : 'none'}`, 'aria-label': s, 'aria-pressed': String(s.toLowerCase() === v.toLowerCase()), onclick: () => this.commit(s) }))); this.sync(); }
+  static props = { ...FIELD_PROPS, value: ['v', '#1d6b57'], swatches: ['j'], alpha: ['b'], format: ['s', 'hex'], recent: ['b'], inline: ['b'], nopicker: ['b'], readonly: ['b'] } as any;
+  static css = FIELD + POP + `.box{padding-inline-start:5px;cursor:text}.box input{font-variant-numeric:tabular-nums}
+.chip,.sws button,.set button,.now{position:relative;flex:none;overflow:hidden;background:${CHECKER}}.chip i,.sws i,.set i,.now i{position:absolute;inset:0;background:var(--c,transparent);border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hk-text) 16%,transparent)}
+.chip{width:30px;height:max(18px,min(26px,calc(var(--h) - 12px)));border-radius:calc(var(--hk-control-radius) - 3px);cursor:pointer}.chip:disabled{cursor:not-allowed}.chip.none{background:var(--hk-surface)}.chip.none i{background:linear-gradient(to top right,transparent calc(50% - .8px),var(--hk-danger) 50%,transparent calc(50% + .8px))}
+.box .mini{margin-inline-start:-4px}.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.set:empty{display:none}.set button{width:24px;height:24px;border-radius:50%}
+.set [aria-pressed=true],.sws [aria-pressed=true]{outline:2px solid var(--hk-accent);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:12px;width:256px;max-width:100%;padding:12px;font-size:var(--hk-font-size)}.pop.panel{padding:12px}.inl{margin-top:2px;background:var(--hk-surface);border:1px solid var(--hk-line);border-radius:var(--hk-radius)}
+.pick{display:flex;flex-direction:column;gap:12px}.area{position:relative;height:148px;border-radius:calc(var(--hk-control-radius) - 2px);background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--hue,0) 100% 50%));cursor:crosshair;touch-action:none;direction:ltr}
+.knob{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2.5px solid #fff;background:var(--k,transparent);box-shadow:0 0 0 1px #0005,0 1px 4px #0006;pointer-events:none}.area .knob{left:var(--x,0);top:var(--y,0)}
+.mid{display:flex;align-items:center;gap:10px}.now{width:30px;height:30px;border-radius:50%}.rails{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
+.rail{position:relative;height:12px;border-radius:6px;cursor:pointer;touch-action:none;direction:ltr;box-shadow:inset 0 0 0 1px #0002}.rail .knob{top:50%;left:var(--x,0);width:14px;height:14px;margin:-7px 0 0 -7px}
+.hue{background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}.alp{background:linear-gradient(to right,transparent,var(--solid,#000)),${CHECKER}}
+.area:focus-visible,.rail:focus-visible{outline:2px solid var(--hk-accent);outline-offset:3px}.eye{width:30px;height:30px;margin:0;border:1px solid var(--hk-line)}
+.seg{display:flex;padding:2px;gap:2px;border-radius:var(--hk-control-radius);background:color-mix(in srgb,var(--hk-text) 7%,transparent)}.seg button{flex:1;padding:3px 0;font-size:.8em;font-weight:600;letter-spacing:.04em;color:var(--hk-muted);border-radius:calc(var(--hk-control-radius) - 2px)}.seg button:hover{color:var(--hk-text)}.seg [aria-pressed=true]{color:var(--hk-text);background:var(--hk-surface);box-shadow:0 1px 2px #0002}
+.ins{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.ins label{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font-size:.76em;font-weight:600;letter-spacing:.04em;color:var(--hk-muted)}.ins.hex{grid-auto-columns:auto}
+.ins input{width:100%;height:30px;padding:0 4px;text-align:center;font-size:calc(var(--hk-font-size) - .5px);font-variant-numeric:tabular-nums;color:var(--hk-text);background:var(--hk-surface);border:1px solid var(--hk-edge);border-radius:calc(var(--hk-control-radius) - 2px);outline:0}.ins input:focus{border-color:var(--hk-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--hk-accent) 22%,transparent)}
+.sws{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}.sws:empty{display:none}.sws button{aspect-ratio:1;border-radius:6px}.sws button:hover i{transform:scale(1.08)}.sec{padding-top:12px;border-top:1px solid var(--hk-line)}.pick[hidden]+.sec{padding-top:0;border:0}
+.cap{display:block;margin-bottom:6px;font-size:.8em;font-weight:600;color:var(--hk-muted)}:host([inline]) .box,:host([inline]) .set{display:none}:host([nopicker]) .panel{width:236px}`;
+  /** Ready-made colours to choose from, such as `["#1d6b57","#2a62b0"]`. Shown under the field and in the picker. */ declare swatches: string[] | undefined;
+  /** Allow see-through colours: adds an opacity slider, and the value becomes `#rrggbbaa` (or rgba/hsla) when not fully opaque. */ declare alpha: boolean;
+  /** How the value is written: `hex` (#rrggbb, the default), `rgb` or `hsl`. */ declare format: ColorFormat;
+  /** Show the colours chosen most recently (kept in this browser, shared by every colour field). */ declare recent: boolean;
+  /** Show the picker on the page instead of a field with a pop-up. */ declare inline: boolean;
+  /** Only the swatches (and recent colours): no area, sliders or inputs in the picker. */ declare nopicker: boolean;
+  /** Show the colour but do not allow changes. */ declare readonly: boolean;
+  private hsv: Hsva = { h: 160, s: 73, v: 42, a: 1 }; private seen: string | null = null; private view: ColorFormat | '' = ''; private insKey = ''; private swKey = ''; private setKey = ''; private recKey = '';
+  private close?: () => void; private atOpen = ''; private panel!: HTMLElement;
+  protected build() {
+    this.frame(`<div class="box" part="box"><button id="open" class="chip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${th('Open colour picker')}"><i></i></button><input id="c" part="input" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="mini" id="more" type="button" tabindex="-1" aria-hidden="true"></button></div><div class="set" role="group" aria-label="${th('Swatches')}"></div>`);
+    this.panel = h('div', { id: 'pop', part: 'panel' });
+    this.panel.innerHTML = `<div class="pick"><div class="area" id="area" role="slider" tabindex="0" aria-label="${th('Saturation and brightness')}" aria-valuemin="0" aria-valuemax="100"><span class="knob"></span></div>
+<div class="mid"><span class="now" aria-hidden="true"><i></i></span><div class="rails"><div class="rail hue" id="hue" role="slider" tabindex="0" aria-label="${th('Hue')}" aria-valuemin="0" aria-valuemax="360"><span class="knob"></span></div><div class="rail alp" id="alp" role="slider" tabindex="0" aria-label="${th('Opacity')}" aria-valuemin="0" aria-valuemax="100"><span class="knob"></span></div></div><button class="mini eye" id="eye" type="button" aria-label="${th('Pick a colour from the screen')}">${PIPETTE}</button></div>
+<div class="seg" role="group" aria-label="${th('Format')}">${FORMATS.map(f => `<button type="button" data-f="${f}">${f.toUpperCase()}</button>`).join('')}</div><div class="ins" id="ins"></div></div>
+<div class="sws sec" id="sws" role="group" aria-label="${th('Swatches')}"></div><div class="rec sec" id="rec"><span class="cap">${th('Recent')}</span><div class="sws" role="group" aria-label="${th('Recent colours')}"></div></div>`;
+    this.root.append(this.panel); this.$('#more').append(icon('down'));
+    const c = this.$<HTMLInputElement>('#c'), p = this.panel;
+    // Typing: whole colours preview at once; the rest waits for Enter or leaving the field.
+    c.addEventListener('input', e => { stop(e); const x = c.value.trim(); if (/^#?([0-9a-f]{6}|[0-9a-f]{8})$|\)$/i.test(x) && parseColor(x)) this.take(parseColor(x)!, 'input'); });
+    c.addEventListener('change', () => { const x = c.value.trim(), col = parseColor(x); if (!x) this.commit(''); else if (col) { this.take(col, 'both'); c.value = String(this.value); this.remember(); } else this.commit(x); });
+    c.addEventListener('keydown', e => { if ((e.key === 'ArrowDown' && e.altKey) || (e.key === 'Escape' && this.close)) { e.preventDefault(); if (this.close) this.hide(); else this.show(); } });
+    this.$('#open').addEventListener('click', () => (this.close ? this.hide() : this.show()));
+    this.$('#more').addEventListener('click', () => (this.close ? this.hide() : this.show()));
+    this.$('.box').addEventListener('click', e => { if (e.target === e.currentTarget) c.focus(); });
+    p.addEventListener('input', stop);
+    p.addEventListener('keydown', e => { if (e.key === 'Escape' && this.close) { e.preventDefault(); e.stopPropagation(); this.hide(); } });
+    p.addEventListener('focusout', e => { const to = e.relatedTarget as Node | null; if (this.close && to && !this.root.contains(to)) this.hide(false); });
+    const drag = (el: HTMLElement, move: (x: number, y: number) => Partial<Hsva>) => {
+      el.addEventListener('pointerdown', e => {
+        if (!this.live || e.button !== 0) return; e.preventDefault(); el.focus({ preventScroll: true }); el.setPointerCapture?.(e.pointerId);
+        const at = (ev: PointerEvent) => { const r = el.getBoundingClientRect(); this.set(move(lim((ev.clientX - r.left) / (r.width || 1), 0, 1), lim((ev.clientY - r.top) / (r.height || 1), 0, 1)), 'input'); };
+        const end = () => { el.removeEventListener('pointermove', at); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); this.commit(this.value, 'change'); if (!this.close) this.remember(); };
+        at(e); el.addEventListener('pointermove', at); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+      });
+    };
+    const keys = (el: HTMLElement, step: (k: string, big: boolean) => Partial<Hsva> | null) => el.addEventListener('keydown', e => { if (!this.live) return; const n = step(e.key, e.shiftKey); if (n) { e.preventDefault(); this.set(n, 'both'); } });
+    const area = this.$('#area'), hue = this.$('#hue'), alp = this.$('#alp');
+    drag(area, (x, y) => ({ s: x * 100, v: (1 - y) * 100 })); drag(hue, x => ({ h: x * 360 })); drag(alp, x => ({ a: Math.round(x * 100) / 100 }));
+    keys(area, (k, big) => { const d = big ? 10 : 1, { s, v } = this.hsv; return ({ ArrowLeft: { s: lim(s - d, 0, 100) }, ArrowRight: { s: lim(s + d, 0, 100) }, ArrowUp: { v: lim(v + d, 0, 100) }, ArrowDown: { v: lim(v - d, 0, 100) }, PageUp: { v: lim(v + 10, 0, 100) }, PageDown: { v: lim(v - 10, 0, 100) }, Home: { s: 0 }, End: { s: 100 } } as Record<string, Partial<Hsva>>)[k] ?? null; });
+    keys(hue, (k, big) => { const d = big ? 10 : 1, m: Record<string, number> = { ArrowLeft: -d, ArrowDown: -d, ArrowRight: d, ArrowUp: d, PageDown: -30, PageUp: 30 }; return m[k] !== undefined ? { h: lim(Math.round(this.hsv.h) + m[k], 0, 360) } : k === 'Home' ? { h: 0 } : k === 'End' ? { h: 360 } : null; });
+    keys(alp, (k, big) => { const d = big ? 0.1 : 0.01, a = this.hsv.a, m: Record<string, number> = { ArrowLeft: -d, ArrowDown: -d, ArrowRight: d, ArrowUp: d, PageDown: -0.1, PageUp: 0.1 }; return m[k] !== undefined ? { a: Math.round(lim(a + m[k], 0, 1) * 100) / 100 } : k === 'Home' ? { a: 0 } : k === 'End' ? { a: 1 } : null; });
+    p.querySelector('.seg')!.addEventListener('click', e => { const f = (e.target as HTMLElement).closest<HTMLElement>('[data-f]')?.dataset.f as ColorFormat | undefined; if (f) { this.view = f; this.paint(); } });
+    const ins = this.$('#ins');
+    ins.addEventListener('change', () => this.fromInputs());
+    ins.addEventListener('keydown', e => {
+      const i = e.target as HTMLInputElement; if (e.key === 'Enter') { e.preventDefault(); this.fromInputs(); return; }
+      if (i.dataset.n === undefined || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault();
+      const max = Number(i.dataset.n), n = Number(i.value.replace(/[^\d.-]/g, '')) || 0; i.value = String(lim(Math.round(n + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1)), 0, max)); this.fromInputs();
+    });
+    this.$('#eye').addEventListener('click', () => { const E = (globalThis as any).EyeDropper; if (E && this.live) new E().open().then((r: any) => this.pick(r.sRGBHex, false)).catch(() => {}); });
+    const choose = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-v]'); if (b && this.live) this.pick(b.dataset.v!, true); };
+    p.addEventListener('click', choose); this.$('.set').addEventListener('click', choose);
+    // Arrow keys move between swatches in a row.
+    const roam = (e: KeyboardEvent) => { const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key], b = e.target as HTMLElement; if (!d || !b.matches('button[data-v]')) return; const all = [...b.parentElement!.children] as HTMLElement[], flip = /Left|Right/.test(e.key) && getComputedStyle(this).direction === 'rtl' ? -1 : 1; e.preventDefault(); all[(all.indexOf(b) + d * flip + all.length) % all.length]?.focus(); };
+    p.addEventListener('keydown', roam); this.$('.set').addEventListener('keydown', roam);
+  }
+  protected unmounted() { this.hide(false); }
+  protected control() { return this.inline ? this.panel : this.$<HTMLInputElement>('#c'); }
+  protected check() { const v = String(this.value ?? ''); return v && !parseColor(v) ? t('Use a colour such as #1d6b57') : ''; }
+  /** Changes are allowed. */
+  private get live() { return !this.disabled && !this.readonly; }
+  private get fmt(): ColorFormat { return FORMATS.includes(this.format) ? this.format : 'hex'; }
+  /** The value written for the current colour. */
+  private out() { return formatColor(hsvToRgb(this.hsv), this.fmt, this.alpha); }
+  private set(n: Partial<Hsva>, type: 'input' | 'change' | 'both') { this.hsv = { ...this.hsv, ...n }; const v = this.out(); this.seen = v; this.commit(v, type); }
+  /** Take a colour, keeping hue and saturation when they cannot be read from it (greys, black). */
+  private take(c: Rgba, type: 'input' | 'change' | 'both') { this.set(this.hsvOf(c), type); }
+  private hsvOf(c: Rgba): Hsva { const n = rgbToHsv(c); if (!n.s || !n.v) n.h = this.hsv.h; if (!n.v) n.s = this.hsv.s; if (!this.alpha) n.a = 1; return n; }
+  private pick(v: string, fromList: boolean) { const c = parseColor(v); if (!c) return; this.take(c, 'both'); this.remember(); if (fromList && this.nopicker && this.close) this.hide(); }
+  /** Add the value to the recent colours. */
+  private remember() { if (!this.recent) return; const v = String(this.value ?? ''); if (!isColor(v)) return; try { localStorage.setItem(RECENT_KEY, JSON.stringify([v, ...readRecent().filter(x => x.toLowerCase() !== v.toLowerCase())].slice(0, 16))); } catch { /* storage full or blocked */ } this.paint(); }
+  private fromInputs() {
+    const vals = [...this.$('#ins').querySelectorAll('input')].map(i => i.value.trim()), v = this.view || this.fmt;
+    if (v === 'hex') { const c = parseColor(vals[0]); if (c) this.take(this.alpha ? c : { ...c, a: 1 }, 'both'); this.paint(true); return; }
+    const n = vals.map(x => Number(x.replace(/[^\d.-]/g, ''))); if (n.slice(0, 3).some(x => !Number.isFinite(x))) { this.paint(true); return; }
+    const a = this.alpha && n[3] !== undefined && Number.isFinite(n[3]) ? lim(n[3], 0, 100) / 100 : this.alpha ? this.hsv.a : 1;
+    const c = v === 'rgb' ? { r: lim(Math.round(n[0]), 0, 255), g: lim(Math.round(n[1]), 0, 255), b: lim(Math.round(n[2]), 0, 255), a } : hslToRgb({ h: lim(n[0], 0, 360), s: lim(n[1], 0, 100), l: lim(n[2], 0, 100), a });
+    const next = this.hsvOf(c); if (v === 'hsl') next.h = lim(n[0], 0, 360); this.set(next, 'both'); this.paint(true);
+  }
+  /** Open the picker. */
+  show() {
+    if (this.close || this.inline || !this.live) return;
+    this.atOpen = String(this.value ?? ''); this.paint(true);
+    this.close = float(this.$('.box'), this.panel, { onAway: () => this.hide(false) }); this.$('#open').setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => (this.nopicker ? this.panel.querySelector<HTMLElement>('.sws [aria-pressed=true]') ?? this.panel.querySelector<HTMLElement>('.sws button') : this.$('#area'))?.focus({ preventScroll: true }));
+  }
+  /** Close the picker; focus goes back to the swatch unless `back` is false. */
+  hide(back = true) {
+    if (!this.close) return; this.close(); this.close = undefined; this.$('#open').setAttribute('aria-expanded', 'false');
+    if (String(this.value ?? '') !== this.atOpen) this.remember(); if (back) this.$('#open').focus();
+  }
+  private swatch(v: string, on: string) { const c = parseColor(v); return h('button', { type: 'button', 'data-v': v, style: c ? `--c:${formatColor(c, 'rgb')}` : undefined, 'aria-label': v, title: v, 'aria-pressed': String(!!c && on === toHex(c)), disabled: !this.live }, h('i')); }
+  private list(box: HTMLElement, items: string[], key: string, on: string): string {
+    const k = JSON.stringify([items, this.live]);
+    if (k !== key) box.replaceChildren(...items.filter(isColor).map(s => this.swatch(s, on)));
+    else box.querySelectorAll<HTMLElement>('button').forEach(b => { const c = parseColor(b.dataset.v!); b.setAttribute('aria-pressed', String(!!c && on === toHex(c))); });
+    return k;
+  }
+  /** Draw the picker from the current colour. `all` also rewrites the input being typed in. */
+  private paint(all = false) {
+    const p = this.panel, rgb = hsvToRgb(this.hsv), { h: hh, s, v, a } = this.hsv, now = String(this.value ?? ''), cur = parseColor(now), on = cur ? toHex(cur) : '';
+    const view = this.view || this.fmt, solid = formatColor({ ...rgb, a: 1 }, 'rgb'), area = this.$('#area'), hue = this.$('#hue'), alp = this.$('#alp');
+    p.style.setProperty('--hue', String(Math.round(hh))); area.style.setProperty('--x', `${s}%`); area.style.setProperty('--y', `${100 - v}%`); area.style.setProperty('--k', solid);
+    hue.style.setProperty('--x', `${(hh / 360) * 100}%`); hue.style.setProperty('--k', `hsl(${Math.round(hh)} 100% 50%)`);
+    alp.style.setProperty('--x', `${a * 100}%`); alp.style.setProperty('--solid', solid); alp.style.setProperty('--k', formatColor(rgb, 'rgb')); alp.hidden = !this.alpha;
+    (this.$('.now i') as HTMLElement).style.setProperty('--c', formatColor(rgb, 'rgb'));
+    const name = colorName(rgb);
+    for (const [el, now2, text] of [[area, Math.round(s), `${name}, ${t('saturation')} ${Math.round(s)}%, ${t('brightness')} ${Math.round(v)}%`], [hue, Math.round(hh), `${Math.round(hh)}°, ${colorName({ ...hsvToRgb({ h: hh, s: 100, v: 100, a: 1 }) })}`], [alp, Math.round(a * 100), `${Math.round(a * 100)}%`]] as const) {
+      el.setAttribute('aria-valuenow', String(now2)); el.setAttribute('aria-valuetext', text); el.tabIndex = this.live ? 0 : -1; el.setAttribute('aria-disabled', String(!this.live));
+    }
+    const eye = this.$<HTMLButtonElement>('#eye'); eye.hidden = !(globalThis as any).EyeDropper; eye.disabled = !this.live;
+    p.querySelectorAll<HTMLButtonElement>('.seg button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.f === view)); b.disabled = this.disabled; });
+    const ins = this.$('#ins'), key = view + this.alpha;
+    if (key !== this.insKey) {
+      this.insKey = key; ins.className = `ins ${view}`;
+      const f: [string, number][] = view === 'hex' ? [['HEX', 0]] : view === 'rgb' ? [['R', 255], ['G', 255], ['B', 255]] : [['H', 360], ['S', 100], ['L', 100]];
+      if (view !== 'hex' && this.alpha) f.push(['A', 100]);
+      ins.replaceChildren(...f.map(([l, max]) => { const i = h('input', { 'aria-label': `${l === 'A' ? t('Opacity') : l === 'HEX' ? t('Hex') : l}`, spellcheck: 'false', autocomplete: 'off', inputmode: view === 'hex' ? undefined : 'decimal', 'data-n': view === 'hex' ? undefined : max }); return h('label', {}, i, view === 'hex' ? '' : String(l)); }));
+    }
+    const hsl = rgbToHsl(rgb), vals: (string | number)[] = view === 'hex' ? [toHex(rgb, this.alpha)] : view === 'rgb' ? [rgb.r, rgb.g, rgb.b] : [Math.round(hh), Math.round(hsl.s), Math.round(hsl.l)];
+    if (view !== 'hex' && this.alpha) vals.push(Math.round(a * 100));
+    ins.querySelectorAll('input').forEach((i, k) => { if (all || this.root.activeElement !== i) i.value = String(vals[k] ?? ''); i.readOnly = !this.live; i.disabled = this.disabled; });
+    (p.querySelector('.pick') as HTMLElement).hidden = this.nopicker;
+    this.swKey = this.list(this.$('#sws'), this.swatches ?? [], this.swKey, on);
+    const rec = this.recent ? readRecent() : [], rb = this.$('#rec'); rb.hidden = !rec.length;
+    this.recKey = this.list(rb.querySelector('.sws') as HTMLElement, rec, this.recKey, on);
+  }
+  protected update() {
+    const v = String(this.value ?? '');
+    if (v !== this.seen) { this.seen = v; const c = parseColor(v); if (c) this.hsv = this.hsvOf(c); }
+    const c = this.$<HTMLInputElement>('#c'), col = parseColor(v), open = this.$<HTMLButtonElement>('#open'), p = this.panel;
+    if (this.root.activeElement !== c && c.value !== v) c.value = v;
+    c.placeholder = this.placeholder || '#rrggbb'; c.readOnly = this.readonly;
+    open.classList.toggle('none', !col); (open.firstElementChild as HTMLElement).style.setProperty('--c', col ? formatColor(col, 'rgb') : 'transparent'); open.disabled = !this.live; this.$<HTMLButtonElement>('#more').hidden = !this.live;
+    open.setAttribute('aria-label', `${t('Open colour picker')}${col ? `, ${colorName(col)}` : ''}`);
+    if (this.inline) {
+      if (this.close) this.hide(false);
+      if (p.parentNode !== this.$('.wrap')) this.$('#m').before(p);
+      p.className = 'panel inl'; p.removeAttribute('popover'); p.setAttribute('role', 'group'); p.removeAttribute('aria-label'); if (this.label) p.setAttribute('aria-labelledby', 'l'); else p.removeAttribute('aria-labelledby');
+    } else {
+      if (p.parentNode !== this.root) this.root.append(p);
+      p.className = 'pop panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', this.label ? t('{0}: colour picker', this.label) : t('Colour picker')); p.removeAttribute('aria-labelledby');
+    }
+    this.setKey = this.list(this.$('.set'), this.inline ? [] : this.swatches ?? [], this.setKey, col ? toHex(col) : '');
+    if (this.inline || this.close) this.paint();
+    this.sync();
+    if (this.inline && !this.label) p.setAttribute('aria-label', this.getAttribute('aria-label') || t('Colour picker'));
+  }
 }
 define('hk-input', HkInput); define('hk-textarea', HkTextarea); define('hk-number', HkNumber); define('hk-pin', HkPin); define('hk-upload', HkUpload); define('hk-color', HkColor);

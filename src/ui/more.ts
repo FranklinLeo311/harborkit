@@ -358,21 +358,46 @@ export class HkMasonry extends Hk {
 }
 
 // ---- Layout ------------------------------------------------------------------------
-/** An app frame: header, side menu, content and footer. The side menu folds to icons, and becomes a slide-in panel on narrow screens. */
+export type LayoutPreset = 'sidebar' | 'sidebar-right' | 'top' | 'top-sidebar' | 'rail-sidebar' | 'holy-grail' | 'dashboard' | 'split' | 'docs' | 'boxed' | 'full' | 'mobile';
+interface PresetSpec { no?: string[]; end?: boolean; railFull?: boolean; fold?: boolean; sider?: number; aside?: number; pad?: number; phone?: boolean }
+/** What each preset changes; everything else is shared. */
+export const LAYOUT_PRESETS: Record<LayoutPreset, PresetSpec> = {
+  sidebar: {}, 'sidebar-right': { end: true }, top: { no: ['sider', 'rail'] }, 'top-sidebar': {}, 'rail-sidebar': { railFull: true }, 'holy-grail': { aside: 240 },
+  dashboard: { railFull: true }, split: { fold: false, sider: 320 }, docs: { aside: 220 }, boxed: {}, full: { no: ['header', 'rail', 'sider', 'aside', 'footer', 'bottom'], pad: 0 }, mobile: { no: ['rail', 'aside', 'footer'], phone: true },
+};
+/** An app frame with a header, side menu, content, a second column and a footer. `preset` picks one of twelve common shapes; the side menu folds to icons, and becomes a slide-in panel on narrow screens. */
 export class HkLayout extends Hk {
-  static props = { collapsed: ['b'], siderWidth: ['n', 240], collapsedWidth: ['n', 64], breakpoint: ['n', 900], notrigger: ['b'], open: ['b'] } as any;
-  static css = `:host{display:flex;flex-direction:column;min-height:100%;--sw:240px;--cw:64px}header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:var(--hk-surface);border-bottom:1px solid var(--hk-line)}header.empty{display:none}::slotted([slot=header]){flex:1;min-width:0}
+  static props = { collapsed: ['b'], siderWidth: ['n', 240], collapsedWidth: ['n', 64], breakpoint: ['n', 900], notrigger: ['b'], open: ['b'], preset: ['s', 'sidebar'], side: ['s'], hide: ['s'], asideWidth: ['n', 260], railWidth: ['n', 80], maxWidth: ['n', 1200], headerHeight: ['n', 56], gap: ['n', 0], padding: ['n', 24], dense: ['b'], nosticky: ['b'], fill: ['b'] } as any;
+  static css = `:host{display:grid;min-height:100%;grid-template-columns:var(--cols,minmax(0,1fr));grid-template-rows:var(--rows,auto);grid-template-areas:var(--areas,"main");transition:grid-template-columns calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1);--sw:240px;--cw:64px;--g:0px}
+header{grid-area:header;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-width:0;min-height:var(--hh,56px);padding:0 16px;background:var(--hk-surface);border-bottom:1px solid var(--hk-line)}:host([nosticky]) header{position:relative}::slotted([slot=header]){flex:1;min-width:0}
 .tg{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--hk-control-radius);color:var(--hk-muted)}.tg:hover{color:var(--hk-text);background:color-mix(in srgb,var(--hk-text) 7%,transparent)}.tg svg{transition:transform calc(var(--hk-duration) * 2)}:host([collapsed]:not([narrow])) .tg svg{transform:scaleX(-1)}
-.m{flex:1;display:grid;grid-template-columns:var(--sw) minmax(0,1fr);transition:grid-template-columns calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1);min-height:0}:host([collapsed]:not([narrow])) .m{grid-template-columns:var(--cw) minmax(0,1fr)}
-aside{min-width:0;overflow:auto;padding:12px 8px;border-inline-end:1px solid var(--hk-line);background:var(--hk-surface);scrollbar-width:thin}main{min-width:0;padding:24px}footer{padding:14px 24px;color:var(--hk-muted);border-top:1px solid var(--hk-line)}footer.empty{display:none}
-:host([narrow]) .m{grid-template-columns:minmax(0,1fr)}:host([narrow]) aside{position:fixed;z-index:30;inset-block:0;inset-inline-start:0;width:min(var(--sw),86vw);transform:translateX(calc(-100% * var(--d,1)));transition:transform calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1),visibility 0s calc(var(--hk-duration) * 2);visibility:hidden;box-shadow:var(--hk-sh-2)}:host(:dir(rtl)){--d:-1}:host([narrow][open]) aside{transform:none;visibility:visible;transition:transform calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1)}
+aside{grid-area:sider;min-width:0;overflow:auto;padding:12px 8px;border-inline-end:1px solid var(--hk-line);background:var(--hk-surface);scrollbar-width:thin}aside.end{border-inline-end:0;border-inline-start:1px solid var(--hk-line)}
+.r{grid-area:rail;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;background:var(--hk-surface);border-inline-end:1px solid var(--hk-line)}.r ::slotted(*){flex:1;min-height:0}
+main{grid-area:main;min-width:0;padding:var(--pad,24px)}.x{grid-area:aside;min-width:0;padding:var(--pad,24px) 16px;border-inline-start:1px solid var(--hk-line)}
+footer{grid-area:footer;padding:14px 24px;color:var(--hk-muted);border-top:1px solid var(--hk-line)}.bt{grid-area:bottom;position:sticky;bottom:0;z-index:20}
+:host([fill]){overflow:hidden}:host([fill]) :is(main,.x,.r){overflow:auto;scrollbar-width:thin}
+:host([dense]) header{gap:8px;padding:0 10px}:host([dense]) aside{padding:8px 6px}:host([dense]) footer{padding:10px 14px}:host([dense]) .x{padding:var(--pad) 12px}
+:host([preset=dashboard]) main{background:var(--hk-header)}:host([preset=docs]) main{padding-inline:max(var(--pad),calc((100% - 820px) / 2))}:host([preset=docs]) .x{border:0;font-size:.95em}
+:host([preset=boxed]){padding-inline:max(var(--g),calc((100% - var(--mw)) / 2));background:var(--hk-header)}:host([preset=boxed]) :is(header,main,footer,.x){background:var(--hk-surface)}
+:host([gapped]){gap:var(--g);padding-block:var(--g);background:var(--hk-header)}:host([gapped]:not([preset=boxed])){padding-inline:var(--g)}:host([gapped]) :is(header,aside,.r,main,.x,footer){border:1px solid var(--hk-line);border-radius:var(--hk-radius);background:var(--hk-surface)}:host([gapped]) header{top:var(--g)}:host([gapped][preset=dashboard]) main{background:none;border:0;padding:0}
+:host([narrow]) aside{position:fixed;z-index:30;inset-block:0;inset-inline-start:0;width:min(var(--sw),86vw);border-radius:0;transform:translateX(calc(-100% * var(--d,1)));transition:transform calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1),visibility 0s calc(var(--hk-duration) * 2);visibility:hidden;box-shadow:var(--hk-sh-2)}:host(:dir(rtl)){--d:-1}
+:host([narrow]) aside.end{inset-inline:auto 0;transform:translateX(calc(100% * var(--d,1)))}:host([narrow][open]) aside{transform:none;visibility:visible;transition:transform calc(var(--hk-duration) * 2) cubic-bezier(.2,.8,.2,1)}:host([narrow]) .x{border-inline-start:0;border-top:1px solid var(--hk-line)}
 .scrim{display:none}:host([narrow][open]) .scrim{display:block;position:fixed;inset:0;z-index:25;background:#0d1714;opacity:.4;animation:fade calc(var(--hk-duration) * 2)}@keyframes fade{from{opacity:0}}`;
-  /** Side menu folded to icons (wide screens). */ declare collapsed: boolean; declare siderWidth: number; declare collapsedWidth: number;
-  /** Below this width in pixels, the side menu becomes a slide-in panel. */ declare breakpoint: number;
-  /** Hide the built-in menu button. */ declare notrigger: boolean; /** The slide-in panel is showing (narrow screens). */ declare open: boolean;
+  /** Side menu folded to icons (wide screens). */ declare collapsed: boolean; /** Width of the side menu in pixels. The `split` preset makes it 320 unless you set it. */ declare siderWidth: number; declare collapsedWidth: number;
+  /** Below this width in pixels, the side menu becomes a slide-in panel, the second column moves under the content, and a `bottom` bar (if any) shows. */ declare breakpoint: number;
+  /** Hide the built-in menu button (the side menu can no longer fold). */ declare notrigger: boolean; /** The slide-in panel is showing (narrow screens). */ declare open: boolean;
+  /** The shape: `sidebar` (the default), `sidebar-right`, `top` (top bar only), `top-sidebar`, `rail-sidebar` (a rail and a side menu), `holy-grail` (header, menu, content, second column, footer), `dashboard` (rail, header and a tinted content area), `split` (list and detail), `docs` (menu, a reading column and a table of contents), `boxed` (centred, at most `max-width` wide), `full` (content only) or `mobile` (top bar and bottom bar). */ declare preset: LayoutPreset;
+  /** Which side the side menu sits on: `start` or `end`. Defaults to the preset's side. */ declare side: '' | 'start' | 'end';
+  /** Regions to leave out even when filled, separated by spaces: `header`, `rail`, `sider`, `aside`, `footer`, `bottom`. */ declare hide: string;
+  /** Width of the second column (the `aside` slot), in pixels. */ declare asideWidth: number; /** Width of the `rail` slot, in pixels. */ declare railWidth: number;
+  /** Widest the `boxed` preset grows, in pixels. */ declare maxWidth: number; /** Height of the header in pixels (48 when `dense`). */ declare headerHeight: number;
+  /** Space between the regions, in pixels. Above 0 each region becomes a rounded card on a tinted background. */ declare gap: number;
+  /** Padding inside the content area, in pixels (14 when `dense`, 0 for `full`). */ declare padding: number;
+  /** Tighter header, menu and content spacing. */ declare dense: boolean; /** The header scrolls away with the page instead of staying at the top. */ declare nosticky: boolean;
+  /** Fill a box of fixed height (such as `height:100vh`): the content, rail and second column scroll on their own instead of the page. */ declare fill: boolean;
   private ro?: ResizeObserver;
   protected build() {
-    this.root.innerHTML = `<header part="header"><button class="tg" type="button" aria-controls="s"></button><slot name="header"></slot></header><div class="m"><aside id="s" part="sider"><slot name="sider"></slot></aside><main part="content"><slot></slot></main></div><div class="scrim"></div><footer part="footer"><slot name="footer"></slot></footer>`;
+    this.root.innerHTML = `<header part="header"><button class="tg" type="button" aria-controls="s"></button><slot name="header"></slot></header><div class="r" part="rail"><slot name="rail"></slot></div><aside id="s" part="sider"><slot name="sider"></slot></aside><main part="content"><slot></slot></main><div class="x" part="aside"><slot name="aside"></slot></div><div class="scrim"></div><footer part="footer"><slot name="footer"></slot></footer><div class="bt" part="bottom"><slot name="bottom"></slot></div>`;
     this.$('.tg').append(icon('menu')); this.$('.tg').addEventListener('click', () => this.toggle());
     this.$('.scrim').addEventListener('click', () => { this.open = false; });
     this.addEventListener('keydown', e => { if (e.key === 'Escape' && this.open && this.hasAttribute('narrow')) { this.open = false; (this.$('.tg') as HTMLElement).focus(); } });
@@ -385,16 +410,34 @@ aside{min-width:0;overflow:auto;padding:12px 8px;border-inline-end:1px solid var
   protected mounted() { this.ro ??= new ResizeObserver(() => this.refresh()); this.ro.observe(this); }
   protected unmounted() { this.ro?.disconnect(); }
   protected update() {
-    const narrow = this.clientWidth > 0 && this.clientWidth < this.breakpoint; this.toggleAttribute('narrow', narrow);
-    this.style.setProperty('--sw', `${this.siderWidth}px`); this.style.setProperty('--cw', `${this.collapsedWidth}px`);
-    const has = (n: string) => !!this.querySelector(`:scope > [slot=${n}]`), tg = this.$('.tg');
-    tg.hidden = this.notrigger || !has('sider'); const exp = narrow ? this.open : !this.collapsed;
-    tg.setAttribute('aria-expanded', String(exp)); tg.setAttribute('aria-label', t('Toggle navigation'));
-    this.$('header').classList.toggle('empty', !has('header') && tg.hidden); this.$('footer').classList.toggle('empty', !has('footer'));
-    this.$('.m').style.gridTemplateColumns = has('sider') ? '' : 'minmax(0,1fr)'; this.$('aside').hidden = !has('sider');
-    const aside = this.$('aside'); if (narrow && !this.open) aside.setAttribute('inert', ''); else aside.removeAttribute('inert');
+    const pre = LAYOUT_PRESETS[this.preset] ?? LAYOUT_PRESETS.sidebar, hide = new Set(this.hide.split(/[\s,]+/).filter(Boolean));
+    const narrow = !!pre.phone || (this.clientWidth > 0 && this.clientWidth < this.breakpoint); this.toggleAttribute('narrow', narrow);
+    const has = (n: string) => !!this.querySelector(`:scope > [slot=${n}]`), want = (n: string) => !pre.no?.includes(n) && !hide.has(n) && has(n);
+    const sider = want('sider'), aside = want('aside'), footer = want('footer'), bottom = want('bottom') && (narrow || !!pre.phone), rail = want('rail') && !(narrow && bottom);
+    const fold = pre.fold !== false, tg = this.$('.tg'); tg.hidden = this.notrigger || !sider || (!narrow && !fold);
+    const header = !pre.no?.includes('header') && !hide.has('header') && (has('header') || !tg.hidden);
+    const end = (this.side || (pre.end ? 'end' : 'start')) === 'end', sw = this.p.siderWidth ?? pre.sider ?? 240, folded = this.collapsed && fold && !this.notrigger;
+    const dense = this.dense, pad = this.p.padding ?? pre.pad ?? (dense ? 14 : 24), gap = Math.max(0, this.gap || 0);
+    for (const [k, v] of Object.entries({ '--sw': `${sw}px`, '--cw': `${this.collapsedWidth}px`, '--hh': `${this.p.headerHeight ?? (dense ? 48 : 56)}px`, '--pad': `${pad}px`, '--g': `${gap}px`, '--mw': `${this.maxWidth}px` })) this.style.setProperty(k, v);
+    this.toggleAttribute('gapped', gap > 0);
+    // One grid: columns for rail, side menu, content and second column; rows for header, body, footer and bottom bar.
+    const cols: [string, string][] = [], inGrid = sider && !narrow, sCol: [string, string] = ['sider', folded ? 'var(--cw)' : 'var(--sw)'];
+    if (rail) cols.push(['rail', `${this.railWidth}px`]); if (inGrid && !end) cols.push(sCol); cols.push(['main', 'minmax(0,1fr)']);
+    if (aside && !narrow) cols.push(['aside', `${this.p.asideWidth ?? pre.aside ?? 260}px`]); if (inGrid && end) cols.push(sCol);
+    const full = rail && !!pre.railFull, areas: string[] = [], rows: string[] = [];
+    const row = (f: (c: string) => string, size: string) => { areas.push(`"${cols.map(([c]) => (c === 'rail' && (full || f(c) === c) ? 'rail' : f(c))).join(' ')}"`); rows.push(size); };
+    if (header) row(() => 'header', 'auto');
+    row(c => c, 'minmax(0,1fr)');
+    if (aside && narrow) row(c => (c === 'main' ? 'aside' : c), 'auto');
+    if (footer) row(() => 'footer', 'auto');
+    if (bottom) { areas.push(`"${cols.map(() => 'bottom').join(' ')}"`); rows.push('auto'); }
+    this.style.setProperty('--cols', cols.map(c => c[1]).join(' ')); this.style.setProperty('--rows', rows.join(' ')); this.style.setProperty('--areas', areas.join(' '));
+    const sAside = this.$('aside'); sAside.classList.toggle('end', end);
+    this.$('header').hidden = !header; this.$('.r').hidden = !rail; sAside.hidden = !sider; this.$('.x').hidden = !aside; this.$('footer').hidden = !footer; this.$('.bt').hidden = !bottom;
+    const exp = narrow ? this.open : !this.collapsed; tg.setAttribute('aria-expanded', String(exp)); tg.setAttribute('aria-label', t('Toggle navigation'));
+    if (narrow && !this.open) sAside.setAttribute('inert', ''); else sAside.removeAttribute('inert');
     // A hk-nav in the side menu follows the fold.
-    for (const nav of this.querySelectorAll<any>(':scope > [slot=sider] hk-nav, :scope > hk-nav[slot=sider]')) nav.collapsed = !narrow && this.collapsed;
+    for (const nav of this.querySelectorAll<any>(':scope > [slot=sider] hk-nav, :scope > hk-nav[slot=sider]')) nav.collapsed = !narrow && folded;
   }
 }
 

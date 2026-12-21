@@ -123,6 +123,12 @@ export function componentPage(p: Page, toc: Toc[]): HTMLElement {
   }
   toc.push({ id: 'when', label: 'When to use' }); art.append(heading(2, 'when', 'When to use'));
   const ul = h('ul', { class: 'when' }); for (const w of p.when) { const li = h('li'); li.innerHTML = fmt(w); ul.append(li); } art.append(ul);
+  for (const st of p.setup ?? []) {
+    toc.push({ id: st.id, label: st.title }); art.append(heading(2, st.id, st.title), html(`<p>${fmt(st.text)}</p>`));
+    const tb = h('hk-tabs', { class: 'codes setup' });
+    for (const [label, lang, text] of st.code) { const c = h('hk-code', { language: lang }) as any; c.code = text.trim(); tb.append(h('hk-tab', { label, name: label.toLowerCase().replace(/[^a-z0-9]+/g, '-') }, c)); }
+    art.append(tb);
+  }
   toc.push({ id: 'examples', label: 'Examples' });
   const exHead = heading(2, 'examples', 'Examples');
   const allCode = h('hk-button', { variant: 'plain', size: 'sm', icon: 'code', pressed: 'false', onclick: () => { const open = allCode.getAttribute('pressed') !== 'true'; allCode.setAttribute('pressed', String(open)); art.querySelectorAll<HTMLElement>('.ex .code').forEach(c => { c.hidden = !open; }); art.querySelectorAll('.ex .show').forEach(b => b.setAttribute('pressed', String(open))); } }, 'All code');

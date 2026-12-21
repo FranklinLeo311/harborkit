@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+- **Charts:** `<hk-chart>` gains 12 types: `scatter`, `bubble`, `heatmap`, `boxplot`, `histogram`, `waterfall`, `combo` (bars and lines, second axis), `sunburst` (click to zoom), `timeseries` (date axis and a range slider), `radar`, `funnel`, and horizontal bars. One `options` object sets axis titles, number formats, grid, legend place, value labels, line width, points, curves, bar radius and gap, reference lines and notes; `formatTooltip` and `formatValue` take functions; CSS variables and `::part` names reach every piece. `table` adds a "Show table" button with the data.
+- **Layouts:** `<hk-layout preset="…">` with 12 presets (sidebar, sidebar-right, top, top-sidebar, rail-sidebar, holy-grail, dashboard, split, docs, boxed, full, mobile) and options for side, widths, header height, gaps, density, sticky header and scrolling regions; new `rail`, `aside` and `bottom` slots. The docs have a layout builder that writes the code.
+- **Navigation:** new `<hk-navbar>` (top bar with drop-downs, a "More" menu when space runs out, and a side panel on phones) and `<hk-navrail>` (vertical icon rail with labels, badges and fly-outs). `<hk-nav>` has `header` and `footer` slots for a full-height bar.
+- **Colour:** `<hk-color>` is a full picker (colour area, hue, opacity, HEX/RGB/HSL, eyedropper, recent colours, swatches, `inline`). Eight new palettes (Ocean, Indigo, Violet, Rose, Amber, Teal, Slate, Contrast) and `themeFromAccent(colour)`, which builds a readable light and dark theme from one brand colour.
+- **Forms:** new `<hk-form-actions sticky>` keeps the buttons at the bottom of the screen, dialog or box while a long form scrolls.
+- **Select:** `sortable` lets people drag the chosen tags into order (Alt and an arrow key from the keyboard).
+- **Stepper:** steps can have `description`, `icon`, `status` and `disabled`; new `vertical`, `clickable`, `linear`, `variant` (`dots`, `bar`), `status` (`error`, `warn`) and `size`.
+- **Back to top:** accent-coloured button with a reading-progress ring; `target` (a box that scrolls), `text`, `variant`, `position`, `shape`, `offset`, `progress`.
+- **Skeleton:** stronger shimmer, `effect` (`shimmer`, `wave`, `pulse`, `none`), `variant` shapes (`card`, `list`, `table`), and `loading`, which swaps the shapes for the content inside. With reduced motion every effect becomes a gentle pulse instead of stopping.
+- **Animations:** `animate(el, name, { force, duration, easing, iterations, delay })` and `reducedMotion()`. The docs' Play buttons now play even when the device asks for less motion (they only play when pressed).
+- Docs: Icon page shows how to install and serve `harboricon`; more examples on many pages; a palette switcher in the header.
+
 ## 0.2.0
 
 - **Over 25,000 icons.** Besides the built-in icons, any `icon` name can be `prefix:name` from four free packs that load on demand, a few kilobytes at a time: Tabler (`tabler:`, MIT), Lucide (`lucide:`, ISC), Material Design Icons (`mdi:`, Pictogrammers Free License / Apache-2.0) and Phosphor (`ph:`, MIT, six weights). The files are in the separate npm package `harboricon`, fetched from its jsDelivr copy by default; `setIconBase()` serves them from your own site, `registerIconSet()` bundles a whole pack (`import tabler from 'harboricon/icons/tabler.json'`).

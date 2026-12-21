@@ -111,7 +111,44 @@ export class HkProgress extends Hk {
   protected update() { const v = this.value, p = v === undefined ? null : Math.round((Math.min(this.max, Math.max(0, v)) / this.max) * 100), [a, b] = this.root.querySelectorAll('.t span'); const txt = p === null || this.format === 'none' ? '' : this.format === 'value' ? `${v} / ${this.max}` : `${p}%`; a.textContent = this.label; b.textContent = txt; const r = this.$('.r'), n = this.steps ?? 0; r.classList.toggle('steps', n > 0 && p !== null); if (n > 0 && p !== null) r.replaceChildren(...Array.from({ length: n }, (_, k) => h('i', { class: (k + 1) / n <= p / 100 + 1e-9 ? 'on' : '' }))); else if (!r.querySelector('.f')) r.replaceChildren(h('div', { class: 'f' })); this.$('.t').hidden = !this.label && !txt; this.$('.r').classList.toggle('wait', p === null); const f = this.$('.f'); if (f) f.style.width = `${p ?? 35}%`; const c = this.$('.c'); c.textContent = txt; c.style.setProperty('--v', `${p ?? 25}%`); if (p === null) this.removeAttribute('aria-valuenow'); else this.setAttribute('aria-valuenow', String(p)); this.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || t('Progress')); }
 }
 export class HkSpinner extends Hk { static props = { size: ['n', 22], label: ['s', 'Loading'], type: ['s', 'ring'] } as any; static css = `:host{display:inline-flex}.ring{border:2.5px solid color-mix(in srgb,var(--hk-text) 15%,transparent);border-top-color:var(--hk-accent);border-radius:50%;animation:s .75s linear infinite}@keyframes s{to{rotate:1turn}}.dots,.bars{display:flex;align-items:center;justify-content:center;gap:12%}.dots i{width:22%;height:22%;border-radius:50%;background:var(--hk-accent);animation:d 1s ease-in-out infinite}.bars i{width:16%;height:70%;border-radius:2px;background:var(--hk-accent);animation:b 1s ease-in-out infinite}i:nth-child(2){animation-delay:.15s!important}i:nth-child(3){animation-delay:.3s!important}@keyframes d{50%{transform:scale(.4);opacity:.4}}@keyframes b{50%{transform:scaleY(.4);opacity:.5}}`; declare size: number; declare label: string; /** ring, dots or bars. */ declare type: 'ring' | 'dots' | 'bars'; protected update() { const k = ['dots', 'bars'].includes(this.type) ? this.type : 'ring'; this.root.replaceChildren(h('div', { class: k, style: `width:${this.size}px;height:${this.size}px` }, ...(k === 'ring' ? [] : [h('i'), h('i'), h('i')]))); this.setAttribute('role', 'status'); this.setAttribute('aria-label', this.label); } }
-export class HkSkeleton extends Hk { static props = { lines: ['n', 3], height: ['s'], avatar: ['b'], still: ['b'] } as any; static css = `:host([avatar]){display:flex!important;gap:14px}.av{flex:none;width:40px;height:40px;border-radius:50%!important;margin:0!important}.ls{flex:1}:host([still]) i{animation:none!important}:host{display:block}i{display:block;height:12px;margin-bottom:10px;border-radius:6px;background:linear-gradient(90deg,var(--hk-line) 30%,color-mix(in srgb,var(--hk-line) 45%,var(--hk-surface)) 50%,var(--hk-line) 70%) 0/300% 100%;animation:k 1.6s linear infinite}i:last-child{margin:0}i:last-child:not(:first-child){width:62%}@keyframes k{from{background-position:100%}to{background-position:-50%}}`; declare lines: number; declare height: string; /** A round picture placeholder first. */ declare avatar: boolean; /** No shimmer. */ declare still: boolean; protected update() { this.setAttribute('aria-hidden', 'true'); const ls = this.height ? [h('i', { style: `height:${this.height}` })] : Array.from({ length: this.lines }, () => h('i')); this.root.replaceChildren(...(this.avatar ? [h('i', { class: 'av' }), h('div', { class: 'ls' }, ...ls)] : ls)); } }
+/** Grey shapes that stand in for content while it loads. Put the real content inside and turn `loading` off to show it. */
+export class HkSkeleton extends Hk {
+  static props = { lines: ['n', 3], height: ['s'], avatar: ['b'], still: ['b'], effect: ['s', 'shimmer'], variant: ['s', 'text'], rows: ['n', 3], columns: ['n', 4], loading: ['b', true], width: ['s'] } as any;
+  static css = `:host{display:block;--sk:color-mix(in srgb,var(--hk-text) 11%,var(--hk-surface));--sk-hi:color-mix(in srgb,var(--hk-text) 3%,var(--hk-surface))}:host([aria-busy=false]) .sk{display:none}:host([aria-busy=true]) .real{display:none}.real{display:contents}
+i{display:block;height:12px;margin-bottom:10px;border-radius:6px;background:var(--sk)}i:last-child{margin-bottom:0}.ls>i:last-child:not(:first-child){width:62%}
+.row{display:flex;gap:14px;align-items:center}.row+.row{margin-top:16px}.av{flex:none;width:40px;height:40px;border-radius:50%!important;margin:0!important}.ls{flex:1;min-width:0}
+.img{height:140px;border-radius:calc(var(--hk-radius) - 2px);margin-bottom:14px}.btn{width:96px;height:32px;border-radius:var(--hk-control-radius);margin:14px 0 0}
+.tb{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:12px 16px;align-items:center}.tb i{margin:0}.tb .th{height:10px;opacity:.75}
+:host(:is(:not([effect]),[effect=shimmer])) i{background:linear-gradient(90deg,var(--sk) 25%,var(--sk-hi) 50%,var(--sk) 75%) 0/300% 100%;animation:sh 1.5s linear infinite}@keyframes sh{from{background-position:100% 0}to{background-position:-50% 0}}
+:host([effect=wave]) i{position:relative;overflow:hidden}:host([effect=wave]) i::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--hk-surface) 70%,transparent),transparent);animation:wv 1.6s ease-in-out infinite}@keyframes wv{to{transform:translateX(100%)}}
+:host([effect=pulse]) i{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.45}}
+:host([effect=none]) i,:host([still]) i,:host([still]) i::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){:host(:not([effect=none]):not([still])) i{background:var(--sk);animation:pl 2.4s ease-in-out infinite!important;animation-duration:2.4s!important}:host([effect=wave]) i::after{display:none}}`;
+  /** Lines of text in the `text` and `card` shapes. */ declare lines: number;
+  /** One block of this height (any CSS length) instead of lines. */ declare height: string;
+  /** A round picture placeholder first. */ declare avatar: boolean;
+  /** No animation (same as `effect="none"`). */ declare still: boolean;
+  /** `shimmer` (default), `pulse`, `wave` or `none`. When the device asks for less motion, every effect becomes a slow, gentle pulse. */ declare effect: 'shimmer' | 'pulse' | 'wave' | 'none';
+  /** The shape: `text` (lines), `card` (picture, title, lines and a button), `list` (rows with a picture) or `table` (a header and rows). */ declare variant: 'text' | 'card' | 'list' | 'table';
+  /** Rows in the `list` and `table` shapes. */ declare rows: number;
+  /** Columns in the `table` shape. */ declare columns: number;
+  /** While true the shapes show; set it to false to show the content inside instead. */ declare loading: boolean;
+  /** Width of the whole skeleton, such as `320px` or `60%`. */ declare width: string;
+  protected build() { this.root.innerHTML = '<div class="sk" part="skeleton"></div><div class="real"><slot></slot></div>'; }
+  protected update() {
+    this.setAttribute('aria-busy', String(this.loading)); this.style.width = this.width || '';
+    const sk = this.$('.sk'); sk.setAttribute('aria-hidden', 'true');
+    const lines = (n: number) => Array.from({ length: Math.max(1, n) }, () => h('i'));
+    const text = () => this.height ? [h('i', { style: `height:${this.height}` })] : lines(this.lines);
+    const row = () => h('div', { class: 'row' }, h('i', { class: 'av' }), h('div', { class: 'ls' }, ...lines(2)));
+    let out: (Node | null)[];
+    if (this.variant === 'card') out = [h('i', { class: 'img', style: this.height ? `height:${this.height}` : '' }), h('i', { style: 'width:55%;height:16px;margin-bottom:14px' }), h('div', { class: 'ls' }, ...lines(this.lines)), h('i', { class: 'btn' })];
+    else if (this.variant === 'list') out = Array.from({ length: Math.max(1, this.rows) }, row);
+    else if (this.variant === 'table') { const c = Math.max(1, this.columns); out = [h('div', { class: 'tb', style: `--c:${c}` }, ...Array.from({ length: c }, () => h('i', { class: 'th' })), ...Array.from({ length: Math.max(1, this.rows) * c }, (_, k) => h('i', { style: `width:${[92, 70, 84, 58][(k * 7) % 4]}%` })))]; }
+    else out = this.avatar ? [h('div', { class: 'row', style: 'align-items:flex-start' }, h('i', { class: 'av' }), h('div', { class: 'ls' }, ...text()))] : [h('div', { class: 'ls' }, ...text())];
+    sk.replaceChildren(...out.filter(Boolean) as Node[]);
+  }
+}
 /** One number that matters. A number `value` is formatted (currency, decimals, locale) and can count up when shown. */
 export class HkStat extends Hk {
   static props = { label: ['s'], value: ['s'], change: ['n'], note: ['s'], format: ['s', 'decimal'], currency: ['s'], decimals: ['n'], locale: ['s'], prefix: ['s'], suffix: ['s'], countup: ['b'], icon: ['s'] } as any;

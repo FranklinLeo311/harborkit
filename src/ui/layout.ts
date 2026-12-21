@@ -4,10 +4,10 @@ export interface NavItem { label: string; value?: string; href?: string; icon?: 
 const key = (i: NavItem) => i.value ?? i.href ?? i.label;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Side menu for an app or a documentation site: groups, nested items, badges, a filter, and an icons-only mode. */
+/** Side menu for an app or a documentation site: groups, nested items, badges, a filter, and an icons-only mode. Put a logo in the `header` slot and the signed-in user in the `footer` slot to make it a full-height bar. */
 export class HkNav extends Hk {
   static props = { items: ['j'], value: ['s'], filter: ['s'], collapsed: ['b'], label: ['s', 'Main'], collapsible: ['b'], persist: ['s'], counts: ['b'], groups: ['s', 'tinted'] } as any;
-  static css = POP + `:host{display:block}ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.i{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 12px;border-radius:var(--hk-control-radius);color:var(--hk-text);text-decoration:none;text-align:start;transition:background-color var(--hk-duration)}
+  static css = POP + `:host{display:flex;flex-direction:column;min-height:0}.hd,.ft{flex:none}.hd{padding:2px 4px 12px}.ft{margin-top:auto;padding:12px 4px 2px;border-top:1px solid var(--hk-line)}:host([framed]) nav{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;margin:-3px;padding:3px}ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.i{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 12px;border-radius:var(--hk-control-radius);color:var(--hk-text);text-decoration:none;text-align:start;transition:background-color var(--hk-duration)}
 .i:hover{background:color-mix(in srgb,var(--hk-text) 6%,transparent)}.i:is([aria-current=page],[aria-current=true]){color:var(--hk-accent);font-weight:600;background:color-mix(in srgb,var(--hk-accent) 11%,transparent)}.i[aria-current=true] svg{color:inherit}.pop .gl.ft{display:block;margin:4px 12px 6px}.i[aria-disabled=true]{opacity:.45;cursor:not-allowed}.i svg{color:var(--hk-muted)}.i[aria-current=page] svg{color:inherit}
 .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b{flex:none;padding:0 7px;border-radius:9px;font-size:.82em;font-weight:600;line-height:18px;color:var(--hk-good);background:color-mix(in srgb,var(--hk-good) 13%,var(--hk-surface))}
 .gl{display:block;margin:16px 12px 6px;font-size:.92em;color:var(--hk-muted)}li:first-child>.gl{margin-top:4px}.ch{transition:transform var(--hk-duration)}[aria-expanded=false] .ch{transform:rotate(-90deg)}:host(:dir(rtl)) [aria-expanded=false] .ch{transform:rotate(90deg)}.sub{margin-top:2px}.none{padding:12px;color:var(--hk-muted)}
@@ -31,7 +31,9 @@ export class HkNav extends Hk {
   private shut = new Set<string>(); private loaded = '';
   private open = new Set<string>(); private last = ''; private flyOff?: () => void;
   protected build() {
-    this.root.innerHTML = '<nav part="nav"></nav><div class="pop" part="popup"></div>';
+    this.root.innerHTML = '<div class="hd" part="header" hidden><slot name="header"></slot></div><nav part="nav"></nav><div class="ft" part="footer" hidden><slot name="footer"></slot></div><div class="pop" part="popup"></div>';
+    // Header and footer slots: a logo above the menu and, say, the signed-in user pinned below it; the menu scrolls between them.
+    for (const s of this.root.querySelectorAll('slot')) s.addEventListener('slotchange', () => { const hd = !!this.querySelector(':scope > [slot=header]'), ft = !!this.querySelector(':scope > [slot=footer]'); this.$('.hd').hidden = !hd; this.$('.ft').hidden = !ft; this.toggleAttribute('framed', hd || ft); });
     this.root.addEventListener('click', e => {
       const g = (e.target as Element).closest<HTMLElement>('[data-g]'); if (g) { this.fold(g.dataset.g!); return; }
       const a = (e.target as Element).closest<HTMLElement>('[data-k]'); if (!a) return; const k = a.dataset.k!;
@@ -114,16 +116,47 @@ export class HkAnchor extends Hk {
   protected update() { this.$('p').textContent = this.label; this.$('nav').setAttribute('aria-label', this.label || t('On this page')); this.$('ul').replaceChildren(...(this.items ?? []).map(i => h('li', { class: `l${i.level ?? 1}` }, h('a', { href: `#${i.id}`, 'data-id': i.id }, i.label)))); this.at = ''; this.spy(); }
 }
 
-/** Round button in the corner that appears once the page is scrolled down. */
+/** Button that appears once the page (or a box, with `target`) is scrolled down and takes people back to the top. A ring round it fills as they read. */
 export class HkBackTop extends Hk {
-  static props = { threshold: ['n', 400], label: ['s', 'Back to top'] } as any;
-  static css = `:host{position:fixed;bottom:32px;inset-inline-end:32px;z-index:30}button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--hk-text);background:var(--hk-surface);border:1px solid var(--hk-line);box-shadow:var(--hk-sh-2);transition:opacity var(--hk-duration),transform var(--hk-duration),visibility var(--hk-duration)}button:hover{color:var(--hk-accent)}.off{opacity:0;visibility:hidden;transform:translateY(12px)}@media (max-width:600px){:host{bottom:16px;inset-inline-end:16px}}`;
-  declare threshold: number; declare label: string;
-  private check = () => this.$('button').classList.toggle('off', scrollY < this.threshold);
-  protected build() { const b = h('button', { type: 'button', class: 'off', onclick: () => { scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); this.emit('top'); } }); b.append(icon('top', 18)); this.root.append(b); }
-  protected mounted() { addEventListener('scroll', this.check, { passive: true }); }
-  protected unmounted() { removeEventListener('scroll', this.check); }
-  protected update() { this.$('button').setAttribute('aria-label', this.label); this.check(); }
+  static props = { threshold: ['n', 400], label: ['s', 'Back to top'], text: ['s'], target: ['s'], variant: ['s', 'solid'], position: ['s', 'end'], offset: ['n', 32], progress: ['b', true], shape: ['s', 'circle'] } as any;
+  static css = `:host{position:fixed;bottom:var(--o);inset-inline-end:var(--o);z-index:30;--o:32px}:host([position=start]){inset-inline:var(--o) auto}:host([position=center]){inset-inline:0;display:flex;justify-content:center;pointer-events:none}:host([position=center]) button{pointer-events:auto}
+:host([target]){position:sticky;display:flex;justify-content:flex-end;height:0;inset:auto;bottom:calc(var(--o) + 48px);margin-top:-1px;pointer-events:none}:host([target][position=start]){justify-content:flex-start}:host([target][position=center]){justify-content:center}:host([target]) button{pointer-events:auto;margin-inline:var(--o)}
+button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0 14px;border-radius:24px;font-weight:600;color:var(--hk-on-accent);background:var(--hk-accent);border:0;box-shadow:0 6px 20px -6px color-mix(in srgb,var(--hk-accent) 75%,transparent),var(--hk-sh-1);transition:opacity var(--hk-duration),transform calc(var(--hk-duration) * 1.5) cubic-bezier(.2,.8,.2,1),visibility var(--hk-duration),background-color var(--hk-duration)}
+:host([shape=square]) button{border-radius:var(--hk-radius)}button:hover{background:color-mix(in srgb,var(--hk-accent) 86%,var(--hk-text));transform:translateY(-2px)}button:active{transform:none}
+:host([variant=soft]) button{color:var(--hk-accent);background:color-mix(in srgb,var(--hk-accent) 14%,var(--hk-surface));box-shadow:var(--hk-sh-1)}:host([variant=outline]) button{color:var(--hk-text);background:var(--hk-surface);border:1px solid var(--hk-edge);box-shadow:var(--hk-sh-2)}:host(:is([variant=soft],[variant=outline])) button:hover{color:var(--hk-accent);background:color-mix(in srgb,var(--hk-accent) 20%,var(--hk-surface))}
+.ring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible}.ring rect{fill:none;stroke-width:2.5;stroke-linecap:round}.ring .tr{stroke:color-mix(in srgb,var(--hk-accent) 18%,transparent)}.ring .on{stroke:var(--hk-accent);transition:stroke-dashoffset .1s linear}
+.off{opacity:0;visibility:hidden;transform:translateY(16px) scale(.9)}@media (max-width:600px){:host{--o:16px}}`;
+  /** How far down, in pixels, before the button shows. */ declare threshold: number;
+  /** Name read by screen readers (and the tooltip). */ declare label: string;
+  /** Text next to the arrow, such as `Top`. Without it the button is round. */ declare text: string;
+  /** CSS selector of the box that scrolls, when it is not the page. Put the element as the last child inside that box. */ declare target: string;
+  /** `solid` (default, accent colour), `soft` or `outline`. */ declare variant: 'solid' | 'soft' | 'outline';
+  /** Corner: `end` (default), `start` or `center`. */ declare position: 'end' | 'start' | 'center';
+  /** Distance from the edges, in pixels. */ declare offset: number;
+  /** A ring round the button that fills as you read down. */ declare progress: boolean;
+  /** `circle` (default) or `square`. */ declare shape: 'circle' | 'square';
+  private box: HTMLElement | null = null;
+  private scroller(): HTMLElement | null { if (!this.target) return null; try { return this.closest<HTMLElement>(this.target) ?? document.querySelector<HTMLElement>(this.target); } catch { return null; } }
+  private check = () => {
+    const el = this.box, top = el ? el.scrollTop : scrollY, max = el ? el.scrollHeight - el.clientHeight : document.documentElement.scrollHeight - innerHeight;
+    const b = this.$('button'); b.classList.toggle('off', top < this.threshold); b.tabIndex = top < this.threshold ? -1 : 0;
+    const r = this.root.querySelector<SVGRectElement>('.on'); if (r) { const len = r.getTotalLength?.() || 1; r.style.strokeDasharray = `${len}`; r.style.strokeDashoffset = `${len * (1 - Math.min(1, max > 0 ? top / max : 0))}`; }
+  };
+  private listen(on: boolean) { const t: EventTarget = this.box ?? window; if (on) t.addEventListener('scroll', this.check, { passive: true }); else t.removeEventListener('scroll', this.check); }
+  protected build() {
+    const b = h('button', { type: 'button', class: 'off', part: 'button', onclick: () => { (this.box ?? window).scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); this.emit('top'); } });
+    b.innerHTML = '<svg class="ring" aria-hidden="true"><rect class="tr" x="1.25" y="1.25" rx="28" ry="28"></rect><rect class="on" x="1.25" y="1.25" rx="28" ry="28"></rect></svg>';
+    b.append(icon('top', 18), h('span', { class: 'tx' })); this.root.append(b);
+  }
+  protected mounted() { this.box = this.scroller(); this.listen(true); requestAnimationFrame(() => this.update()); }
+  protected unmounted() { this.listen(false); }
+  protected update() {
+    const box = this.scroller(); if (box !== this.box && this.isConnected) { this.listen(false); this.box = box; this.listen(true); }
+    this.style.setProperty('--o', `${this.offset}px`);
+    const b = this.$('button'), tx = this.$('.tx'); b.setAttribute('aria-label', this.label); b.title = this.label; tx.textContent = this.text; tx.hidden = !this.text; this.$<any>('.ring').style.display = this.progress ? '' : 'none';
+    for (const r of this.root.querySelectorAll<SVGRectElement>('.ring rect')) { const w = b.offsetWidth + 7.5, hh = b.offsetHeight + 7.5, rad = this.shape === 'square' ? 12 : hh / 2; r.setAttribute('width', String(Math.max(0, w))); r.setAttribute('height', String(Math.max(0, hh))); r.setAttribute('rx', String(rad)); r.setAttribute('ry', String(rad)); }
+    this.check();
+  }
 }
 
 /** Repeats faint text over its content, such as "Draft" or a user's name on a screenshot-able page. */

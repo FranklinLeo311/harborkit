@@ -543,17 +543,67 @@ export const FEEDBACK = [
       </hk-result>`),
   ]),
 
-  page('skeleton', 'Feedback', 'Skeleton', ['hk-skeleton'], 'menu', 'Grey shapes that stand in for content while it loads.', ['Use it when loading takes more than a moment, in the shape of what will appear.'], [
+  page('skeleton', 'Feedback', 'Skeleton', ['hk-skeleton'], 'menu', 'Grey shapes that stand in for content while it loads. A soft light moves across them so people can see the page is working.', ['Use it when loading takes more than a moment, in the shape of what will appear.', 'Put the real content inside and set `loading` to false when it arrives: one element, no extra state to juggle.', 'When the device asks for less motion, every effect turns into a slow, gentle pulse, so there is still a sign of life.'], [
     ex('Lines and blocks', '`lines` sets how many; `height` makes one block.', `
       <hk-columns min="200">
         <hk-card><hk-skeleton lines="4"></hk-skeleton></hk-card>
         <hk-card><hk-skeleton height="96px"></hk-skeleton></hk-card>
       </hk-columns>`),
-    ex('With avatar, still', '`avatar` adds a round shape before the lines; `still` stops the shimmer.', `
+    ex('Effects', '`effect` is `shimmer` (the default), `wave`, `pulse` or `none`. `still` is the same as `effect="none"`.', `
       <hk-columns min="200">
-        <hk-card><hk-skeleton avatar lines="2"></hk-skeleton></hk-card>
-        <hk-card><hk-skeleton avatar still lines="3"></hk-skeleton></hk-card>
+        <hk-card><b>shimmer</b><br><br><hk-skeleton lines="3"></hk-skeleton></hk-card>
+        <hk-card><b>wave</b><br><br><hk-skeleton effect="wave" lines="3"></hk-skeleton></hk-card>
+        <hk-card><b>pulse</b><br><br><hk-skeleton effect="pulse" lines="3"></hk-skeleton></hk-card>
+        <hk-card><b>none</b><br><br><hk-skeleton effect="none" lines="3"></hk-skeleton></hk-card>
       </hk-columns>`),
+    ex('Shapes', '`variant` draws a whole shape: `card`, `list` or `table`, with `rows` and `columns`. `avatar` puts a round picture before text lines.', `
+      <hk-columns min="240">
+        <hk-card><hk-skeleton variant="card" lines="2"></hk-skeleton></hk-card>
+        <hk-card><hk-skeleton variant="list" rows="4"></hk-skeleton></hk-card>
+        <hk-card><hk-skeleton variant="table" rows="4" columns="3"></hk-skeleton></hk-card>
+        <hk-card><hk-skeleton avatar lines="3"></hk-skeleton></hk-card>
+      </hk-columns>`),
+    ex('Loading, then content', 'Put the content inside. While `loading` is true the shapes show; set it to false and the content appears in their place. Press the button to load again.', `
+      <hk-stack gap="16">
+        <hk-card style="max-width:420px">
+          <hk-skeleton id="sk-load" avatar lines="2">
+            <hk-stack row gap="14" align="center">
+              <hk-avatar name="Ada Okafor"></hk-avatar>
+              <div><b>Ada Okafor</b><br><span style="color:var(--hk-muted)">Ordered 3 items · 2 minutes ago</span></div>
+            </hk-stack>
+          </hk-skeleton>
+        </hk-card>
+        <hk-button id="sk-again" variant="outline" icon="rotate">Load again</hk-button>
+      </hk-stack>`, {
+      js: `
+        const sk = root.querySelector('#sk-load');
+        const load = () => { sk.loading = true; setTimeout(() => { sk.loading = false; }, 1800); };
+        root.querySelector('#sk-again').addEventListener('click', load);
+        load();`,
+      react: `
+        import { useEffect, useState } from 'react';
+        import { Avatar, Button, Card, Skeleton, Stack } from 'harborkit/react';
+
+        export default function Example() {
+          const [loading, setLoading] = useState(true);
+          const load = () => { setLoading(true); setTimeout(() => setLoading(false), 1800); };
+          useEffect(load, []);
+          return (
+            <Stack gap={16}>
+              <Card style={{ maxWidth: 420 }}>
+                <Skeleton avatar lines={2} loading={loading}>
+                  <Stack row gap={14} align="center">
+                    <Avatar name="Ada Okafor" />
+                    <div><b>Ada Okafor</b><br /><span style={{ color: 'var(--hk-muted)' }}>Ordered 3 items · 2 minutes ago</span></div>
+                  </Stack>
+                </Skeleton>
+              </Card>
+              <Button variant="outline" icon="rotate" onClick={load}>Load again</Button>
+            </Stack>
+          );
+        }` }),
+    ex('Your own colours', 'The shapes use `--sk` and the moving light `--sk-hi`; set them on the element or the page.', `
+      <hk-card style="max-width:360px"><hk-skeleton variant="list" rows="2" style="--sk:color-mix(in srgb, var(--hk-accent) 18%, var(--hk-surface));--sk-hi:color-mix(in srgb, var(--hk-accent) 6%, var(--hk-surface))"></hk-skeleton></hk-card>`),
   ]),
 
   page('spinner', 'Feedback', 'Spinner', ['hk-spinner'], 'more', 'Shows that something is loading.', ['Use it inside buttons and small areas. For whole sections, a skeleton feels faster.'], [

@@ -1,4 +1,4 @@
-export { setTheme, setLabels, registerIcons, iconNames, registerIconSet, setIconBase, iconSets, iconPackNames, iconDef, loadIcon, iconSvg, cleanSvg, ICON_VERSION, type IconDef, type IconSetInfo, tokenCss, customize, customization, animate, define, ANIMATIONS, Hk, Field, THEME_PRESETS, THEME_SPEC, type Theme, type Customization } from './base';
+export { setTheme, setLabels, registerIcons, iconNames, registerIconSet, setIconBase, iconSets, iconPackNames, iconDef, loadIcon, iconSvg, cleanSvg, ICON_VERSION, type IconDef, type IconSetInfo, tokenCss, customize, customization, animate, reducedMotion, type AnimateOptions, define, ANIMATIONS, Hk, Field, THEME_PRESETS, THEME_SPEC, type Theme, type Customization } from './base';
 export * from './display';
 export * from './inputs';
 export * from './choices';
@@ -8,6 +8,7 @@ export * from './overlays';
 export * from './navigation';
 export * from './appearance';
 export * from './layout';
+export * from './shell';
 export * from './code';
 export * from './data';
 export * from './pickers';

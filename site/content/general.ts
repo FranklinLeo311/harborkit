@@ -131,7 +131,85 @@ export const GENERAL = [
         export default function Example() {
           return <Icon name="leaf" size={28} label="Leaf" style={{ color: 'var(--hk-accent)' }} />;
         }` }),
-  ]),
+      ex('Sizes from the theme', 'Without `size` an icon is 16 pixels. Common sizes for lists, buttons, headings and empty states.', `
+      <hk-stack row wrap gap="20" align="end">
+        <hk-icon name="ph:folder-simple" size="14"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="16"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="20"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="24"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="32"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="48"></hk-icon>
+        <hk-icon name="ph:folder-simple" size="64"></hk-icon>
+      </hk-stack>`),
+    ex('Phosphor weights', 'Phosphor icons come in six weights: add `-thin`, `-light`, `-bold`, `-fill` or `-duotone` to the name (no suffix is regular).', `
+      <hk-stack row wrap gap="20">
+        <hk-icon name="ph:house-thin" size="32"></hk-icon>
+        <hk-icon name="ph:house-light" size="32"></hk-icon>
+        <hk-icon name="ph:house" size="32"></hk-icon>
+        <hk-icon name="ph:house-bold" size="32"></hk-icon>
+        <hk-icon name="ph:house-fill" size="32"></hk-icon>
+        <hk-icon name="ph:house-duotone" size="32"></hk-icon>
+      </hk-stack>`),
+    ex('Theme colours', 'Use the theme variables so icons change with light and dark mode and with your palette.', `
+      <hk-stack row wrap gap="16">
+        <hk-icon name="tabler:circle-check" size="28" color="var(--hk-good)" label="Done"></hk-icon>
+        <hk-icon name="tabler:alert-triangle" size="28" color="var(--hk-warn)" label="Warning"></hk-icon>
+        <hk-icon name="tabler:circle-x" size="28" color="var(--hk-danger)" label="Error"></hk-icon>
+        <hk-icon name="tabler:info-circle" size="28" color="var(--hk-info)" label="Information"></hk-icon>
+        <hk-icon name="tabler:star" size="28" color="var(--hk-accent)" label="Starred"></hk-icon>
+        <hk-icon name="tabler:moon" size="28" color="var(--hk-muted)" label="Dark mode"></hk-icon>
+      </hk-stack>`),
+    ex('Tiles for menus and cards', '`background` and `shape` (`square`, `round` or `circle`) make tiles, which work well as feature or category markers.', `
+      <hk-stack row wrap gap="14">
+        <hk-icon name="tabler:chart-bar" size="22" color="#1d4ed8" background="#dbeafe" shape="round"></hk-icon>
+        <hk-icon name="tabler:users" size="22" color="#047857" background="#d1fae5" shape="round"></hk-icon>
+        <hk-icon name="tabler:shopping-cart" size="22" color="#b45309" background="#fef3c7" shape="round"></hk-icon>
+        <hk-icon name="tabler:shield-check" size="22" color="#7e22ce" background="#f3e8ff" shape="round"></hk-icon>
+        <hk-icon name="tabler:bell" size="22" color="#fff" background="#0f766e" shape="circle"></hk-icon>
+        <hk-icon name="tabler:settings" size="22" color="#fff" background="#334155" shape="square"></hk-icon>
+      </hk-stack>`),
+    ex('Icons in other components', 'Every `icon` property takes the same names: buttons, tags, inputs, menus, tabs, the nav and more.', `
+      <hk-stack gap="14">
+        <hk-stack row wrap gap="10">
+          <hk-button icon="tabler:cloud-upload">Upload</hk-button>
+          <hk-button variant="outline" icon="lucide:share-2">Share</hk-button>
+          <hk-button variant="soft" icon-end="ph:arrow-right-bold">Continue</hk-button>
+          <hk-tag icon="mdi:check-decagram">Verified</hk-tag>
+          <hk-badge>New</hk-badge>
+        </hk-stack>
+        <hk-input label="Search" icon="tabler:search" placeholder="Orders, people, files" style="max-width:320px"></hk-input>
+      </hk-stack>`),
+    ex('Pick an icon', 'Let people choose an icon with `hk-icon-picker`; it searches all 25,000 icons.', `
+      <hk-icon-picker label="Category icon" value="tabler:tag" style="max-width:260px"></hk-icon-picker>`),
+], {
+    setup: [{
+      id: 'install-icons', title: 'Install the icon packs',
+      text: 'The 54 line icons are built into `harborkit`. The 25,000 pack icons (`tabler:`, `lucide:`, `mdi:`, `ph:`) live in a separate package, `harboricon`. You do not have to install it: by default HarborKit fetches each icon from the public npm CDN (jsDelivr) the first time it is used. Install it when your app must work offline, behind a firewall, or without outside requests.',
+      code: [
+        ['npm', 'bash', `npm install harboricon
+# or: pnpm add harboricon   yarn add harboricon`],
+        ['Serve the files', 'js', `// 1. Copy node_modules/harboricon/icons to your public folder (for example /icons/)
+//    Vite: put it in public/icons, or use vite-plugin-static-copy
+// 2. Tell HarborKit where they are, once, before the first icon draws:
+import { setIconBase } from 'harborkit';
+setIconBase('/icons/');`],
+        ['Bundle one pack', 'js', `// Put one whole pack in your bundle (no requests at all)
+import { registerIconSet } from 'harborkit';
+import tabler from 'harboricon/icons/tabler.json';
+registerIconSet(tabler);   // now <hk-icon name="tabler:rocket"> draws at once`],
+        ['React', 'tsx', `import { Icon, setIconBase } from 'harborkit/react';
+
+setIconBase('/icons/'); // only if you serve the harboricon files yourself
+
+export default function App() {
+  return <Icon name="ph:lightning-fill" size={24} color="var(--hk-accent)" />;
+}`],
+        ['Script tag', 'html', `<script type="module" src="https://cdn.jsdelivr.net/npm/harborkit/dist/harborkit.js"></script>
+<!-- pack icons load from https://cdn.jsdelivr.net/npm/harboricon/icons/ by default -->
+<hk-icon name="tabler:rocket" size="24"></hk-icon>`],
+      ],
+    }],
+  }),
 
   page('copy', 'General', 'Copy', ['hk-copy'], 'copy', 'A button that copies a piece of text and confirms it worked.', ['Use it for things people paste elsewhere: install commands, links, keys and IDs.'], [
     ex('Basic', 'Put the text to copy in `text`. The button shows "Copied" for a moment.', `
@@ -257,7 +335,7 @@ export const LAYOUT = [
 ];
 
 export const NAVIGATION = [
-  page('nav', 'Navigation', 'Nav', ['hk-nav'], 'menu', 'A side menu for an app or a documentation site, like the one on the left of this page.', ['Use it for the main sections of an app.', 'Use groups to sort a long list, and `filter` to let people search it.'], [
+  page('nav', 'Navigation', 'Nav', ['hk-nav'], 'menu', 'A side menu for an app or a documentation site, like the one on the left of this page. With a header and footer it becomes a full-height vertical bar.', ['Use it for the main sections of an app.', 'Use groups to sort a long list, and `filter` to let people search it.', 'For a narrow vertical bar of icons use Nav rail, and for links across the top use Navigation bar: all three take the same `items`.'], [
     ex('Groups and badges', '`items` holds the menu. An item with `group: true` is a heading; `badge` adds a small label. `value` marks the current page.', `
       <hk-nav style="max-width:260px" value="orders" items='[{"label":"Shop","group":true,"children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart","badge":"12"},{"label":"Products","value":"products","icon":"layers"}]},{"label":"Admin","group":true,"children":[{"label":"Team","value":"team","icon":"user"},{"label":"Billing","value":"billing","icon":"lock","disabled":true}]}]'></hk-nav>`),
     ex('Parent and child colours', 'Group headings stand apart from the pages under them: by default (`groups="tinted"`) a heading is set in the accent colour on a tinted band, and its items are indented on a guide line in a softer text colour. Change the colours with `--hk-nav-group`, `--hk-nav-group-bg`, `--hk-nav-child` and `--hk-nav-guide`, or use `groups="plain"` for quiet text headings.', `
@@ -266,6 +344,17 @@ export const NAVIGATION = [
         <hk-nav collapsible counts value="users" style="--hk-nav-group:#8a3b12;--hk-nav-group-bg:#f6e3d6;--hk-nav-child:#55606e;--hk-nav-guide:#e0a87f" items='[{"label":"Shop","group":true,"icon":"cart","children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart"}]},{"label":"Admin","group":true,"icon":"settings","children":[{"label":"Users","value":"users","icon":"user"},{"label":"Billing","value":"billing","icon":"file"}]}]'></hk-nav>
         <hk-nav groups="plain" value="orders" items='[{"label":"Shop","group":true,"children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart"}]},{"label":"Admin","group":true,"children":[{"label":"Users","value":"users","icon":"user"}]}]'></hk-nav>
       </hk-columns>`),
+    ex('Full-height bar', 'Put a logo in `slot="header"` and the signed-in user in `slot="footer"`: the menu fills the height between them and scrolls on its own, with the footer pinned to the bottom. For a narrow bar of icons with names underneath, use Nav rail; for links across the top, Navigation bar.', `
+      <div style="height:440px;width:260px;display:flex;padding:10px;border:1px solid var(--hk-line);border-radius:10px;background:var(--hk-surface)">
+        <hk-nav style="flex:1;min-width:0" collapsible value="orders" items='[{"label":"Shop","group":true,"children":[{"label":"Dashboard","value":"home","icon":"home"},{"label":"Orders","value":"orders","icon":"cart","badge":4},{"label":"Products","value":"products","icon":"layers"},{"label":"Customers","value":"customers","icon":"user"}]},{"label":"Admin","group":true,"children":[{"label":"Reports","value":"reports","icon":"chart"},{"label":"Billing","value":"billing","icon":"file"},{"label":"Settings","value":"settings","icon":"settings"}]}]'>
+          <hk-stack slot="header" row gap="10" align="center"><hk-avatar name="Roastery" shape="rounded" color="#1d6b57" size="32"></hk-avatar><b>Roastery</b></hk-stack>
+          <hk-stack slot="footer" row gap="10" align="center">
+            <hk-avatar name="Ana Lima" size="32" status="online"></hk-avatar>
+            <div style="flex:1;min-width:0;line-height:1.3"><b>Ana Lima</b><br><small style="color:var(--hk-muted)">Head roaster</small></div>
+            <hk-button variant="plain" size="sm" icon="settings" label="Account settings"></hk-button>
+          </hk-stack>
+        </hk-nav>
+      </div>`),
     ex('Nested items', 'Items with `children` open and close. The branch holding the current item opens by itself.', `
       <hk-nav style="max-width:260px" value="kenya" items='[{"label":"Stock","icon":"folder","children":[{"label":"Africa","children":[{"label":"Kenya","value":"kenya"},{"label":"Ethiopia","value":"ethiopia"}]},{"label":"Americas","children":[{"label":"Brazil","value":"brazil"}]}]},{"label":"Reports","icon":"chart","value":"reports"}]'></hk-nav>`),
     ex('Collapsed and filtered', 'With `collapsed` only icons show and nested items open in a small panel. `filter` hides items that do not match.', `
@@ -366,7 +455,7 @@ export const NAVIGATION = [
         }` }),
   ]),
 
-  page('stepper', 'Navigation', 'Stepper', ['hk-stepper'], 'check', 'Shows progress through a task with several steps.', ['Use it for checkouts, sign-ups and other tasks done in order.'], [
+  page('stepper', 'Navigation', 'Stepper', ['hk-stepper'], 'check', 'Shows progress through a task with several steps: where people are, what is done and what is left.', ['Use it for checkouts, sign-ups and other tasks done in order.', 'Keep steps few (three to six) and their titles short; put detail in `description`.', 'Use `clickable` when people may go back to an earlier step, and `linear` so they cannot skip ahead.'], [
     ex('Steps', '`current` counts from 0. Steps before it are marked done.', `
       <hk-stack gap="20">
         <hk-stepper id="st" steps='["Basket","Delivery","Payment","Done"]' current="1"></hk-stepper>
@@ -393,6 +482,56 @@ export const NAVIGATION = [
             </Stack>
           );
         }` }),
+    ex('Descriptions and icons', 'A step can be an object with `title`, `description` and `icon`. Finished steps still show a tick.', `
+      <hk-stepper current="2" steps='[{"title":"Account","description":"Email and password","icon":"user"},{"title":"Company","description":"Name and address","icon":"home"},{"title":"Plan","description":"Pick a plan","icon":"star"},{"title":"Payment","description":"Card details","icon":"cart"}]'></hk-stepper>`, { wide: true }),
+    ex('Vertical', '`vertical` puts the steps under each other. It suits a side column or a phone, and leaves room for longer descriptions.', `
+      <hk-stepper vertical current="1" steps='[{"title":"Order placed","description":"Monday 09:12. We have your order and payment."},{"title":"Packed","description":"Your parcel is being packed at the warehouse in Leeds."},{"title":"On its way","description":"The courier will email a delivery window."},{"title":"Delivered"}]'></hk-stepper>`),
+    ex('Wizard with clickable steps', 'With `clickable` people can click a step to go back to it; `linear` stops them jumping ahead to steps they have not reached. `change` fires with the index of the step.', `
+      <hk-stack gap="20">
+        <hk-stepper id="wz" clickable linear steps='["Your details","Address","Review"]' current="0"></hk-stepper>
+        <hk-card id="wz-panel">Step 1: tell us your name and email.</hk-card>
+        <hk-stack row gap="8"><hk-button id="wz-back" variant="outline">Back</hk-button><hk-button id="wz-next">Next</hk-button></hk-stack>
+      </hk-stack>`, {
+      wide: true,
+      js: `
+        const s = root.querySelector('#wz'), panel = root.querySelector('#wz-panel');
+        const text = ['Step 1: tell us your name and email.', 'Step 2: where should we send it?', 'Step 3: check everything, then send.', 'All done. Thank you!'];
+        const show = () => { panel.textContent = text[s.current]; };
+        s.addEventListener('change', () => requestAnimationFrame(show));
+        root.querySelector('#wz-next').addEventListener('click', () => { s.current = Math.min(3, s.current + 1); show(); });
+        root.querySelector('#wz-back').addEventListener('click', () => { s.current = Math.max(0, s.current - 1); show(); });`,
+      react: `
+        import { useState } from 'react';
+        import { Button, Card, Stack, Stepper } from 'harborkit/react';
+
+        const text = ['Step 1: tell us your name and email.', 'Step 2: where should we send it?', 'Step 3: check everything, then send.', 'All done. Thank you!'];
+
+        export default function Example() {
+          const [step, setStep] = useState(0);
+          return (
+            <Stack gap={20}>
+              <Stepper clickable linear steps={['Your details', 'Address', 'Review']} current={step} onChange={i => setStep(i)} />
+              <Card>{text[step]}</Card>
+              <Stack row gap={8}>
+                <Button variant="outline" onClick={() => setStep(Math.max(0, step - 1))}>Back</Button>
+                <Button onClick={() => setStep(Math.min(3, step + 1))}>Next</Button>
+              </Stack>
+            </Stack>
+          );
+        }` }),
+    ex('A problem on a step', '`status="error"` or `status="warn"` marks the current step. A step object can also carry its own `status`, and `disabled` greys out a step that does not apply.', `
+      <hk-stack gap="28">
+        <hk-stepper current="1" status="error" steps='[{"title":"Upload"},{"title":"Check","description":"2 rows have no price"},{"title":"Import"}]'></hk-stepper>
+        <hk-stepper current="2" steps='[{"title":"Details"},{"title":"Documents","status":"warn","description":"One file is missing"},{"title":"Sign"},{"title":"Insurance","disabled":true,"description":"Not needed"}]'></hk-stepper>
+      </hk-stack>`, { wide: true }),
+    ex('Dots, bar and small', '`variant="dots"` uses small markers, `variant="bar"` a segmented progress bar, and `size="sm"` makes the numbers smaller.', `
+      <hk-stack gap="28">
+        <hk-stepper variant="dots" current="2" steps='["Cart","Shipping","Payment","Review","Done"]'></hk-stepper>
+        <hk-stepper variant="bar" current="1" steps='[{"title":"Profile","description":"Done"},{"title":"Team","description":"In progress"},{"title":"Billing"}]'></hk-stepper>
+        <hk-stepper size="sm" current="3" steps='["One","Two","Three","Four","Five","Six"]'></hk-stepper>
+      </hk-stack>`, { wide: true }),
+    ex('All done', 'Set `current` to the number of steps when every step is finished.', `
+      <hk-stepper current="3" steps='["Basket","Delivery","Payment"]'></hk-stepper>`, { wide: true }),
   ]),
 
   page('tabs', 'Navigation', 'Tabs', ['hk-tabs', 'hk-tab'], 'folder', 'Switches between views of the same subject without leaving the page.', ['Use tabs for content at the same level. Do not use them for steps that must be done in order.'], [
@@ -431,9 +570,27 @@ export const NAVIGATION = [
         }` }),
   ], { keys: [['Left and Right arrows', 'Previous and next tab'], ['Home and End', 'First and last tab'], ['Tab', 'Move into the open panel']] }),
 
-  page('back-top', 'Navigation', 'Back to top', ['hk-back-top'], 'top', 'A round button in the corner that appears once the page is scrolled down, and takes the reader back to the top.', ['Use it on long pages. This site has one: scroll down to see it.'], [
-    ex('Basic', '`threshold` is how far down, in pixels, the button appears. It is fixed to the corner, so the live one is the button on this site.', `
-      <hk-back-top threshold="400"></hk-back-top>`, { demo: `<p>Scroll down this page: the round button in the bottom corner is a <code>hk-back-top</code>.</p>` }),
+  page('back-top', 'Navigation', 'Back to top', ['hk-back-top'], 'top', 'A button that appears once people have scrolled down, and takes them back to the top. A ring round it fills as they read, so it also shows how far down they are.', ['Use it on long pages and long scrolling panels. This site has one: scroll down and it appears in the bottom corner.', 'Use `target` when a box scrolls instead of the page, such as a side panel or a chat.'], [
+    ex('On the page', '`threshold` is how far down, in pixels, the button appears. It is fixed to the corner of the window, so the live one is the button on this site: scroll down.', `
+      <hk-back-top threshold="400"></hk-back-top>`, { demo: `<p>Scroll down this page: the green button in the bottom corner, with a ring that fills as you read, is a <code>hk-back-top</code>.</p>` }),
+    ex('Inside a scrolling box', 'Give `target` a CSS selector for the box that scrolls, and put the element last inside that box. `text` adds a word next to the arrow. Scroll the box.', `
+      <div id="bt-box" style="height:260px;overflow:auto;border:1px solid var(--hk-line);border-radius:var(--hk-radius);padding:16px 20px">
+        <h3 style="margin-top:0">Delivery terms</h3>
+        <p>Orders placed before 2 pm on a working day leave our warehouse the same day. Orders placed later, or at the weekend, leave on the next working day.</p>
+        <p>Standard delivery takes two to four working days. Express delivery arrives the next working day when ordered before 2 pm.</p>
+        <p>We send an email with a tracking link as soon as the parcel leaves us. The courier sends a one-hour delivery window on the morning of delivery.</p>
+        <p>If nobody is in, the courier leaves a card and tries again the next working day. After two tries the parcel goes to the nearest pick-up point for seven days.</p>
+        <p>Large items are delivered to the ground floor unless you book the two-person service, which carries them to the room of your choice.</p>
+        <p>Returns are free within 30 days. Print the label from your account, pack the item in its box, and drop it at any pick-up point.</p>
+        <p>Refunds reach your card within five working days of the item arriving back with us.</p>
+        <hk-back-top target="#bt-box" threshold="120" text="Top" offset="16"></hk-back-top>
+      </div>`, { wide: true }),
+    ex('Looks', '`variant` is `solid` (default), `soft` or `outline`; `shape="square"` rounds the corners less; `position` is `end`, `start` or `center`; `progress` turns the reading ring off when removed. These boxes have `threshold="0"`, so the buttons show at once.', `
+      <hk-columns min="200">
+        <div id="bt-a" style="height:160px;overflow:auto;border:1px solid var(--hk-line);border-radius:var(--hk-radius);padding:12px"><p style="height:400px;margin:0">soft, end</p><hk-back-top target="#bt-a" threshold="0" variant="soft" offset="12"></hk-back-top></div>
+        <div id="bt-b" style="height:160px;overflow:auto;border:1px solid var(--hk-line);border-radius:var(--hk-radius);padding:12px"><p style="height:400px;margin:0">outline, square, centre</p><hk-back-top target="#bt-b" threshold="0" variant="outline" shape="square" position="center" offset="12"></hk-back-top></div>
+        <div id="bt-c" style="height:160px;overflow:auto;border:1px solid var(--hk-line);border-radius:var(--hk-radius);padding:12px"><p style="height:400px;margin:0">solid with text, start</p><hk-back-top target="#bt-c" threshold="0" text="Back to top" position="start" offset="12"></hk-back-top></div>
+      </hk-columns>`, { wide: true }),
   ]),
 
   page('tour', 'Navigation', 'Tour', ['hk-tour'], 'info', 'Walks someone through a page one element at a time, with the rest of the page dimmed.', ['Use a short tour, three to five steps, to introduce a new screen or feature.'], [

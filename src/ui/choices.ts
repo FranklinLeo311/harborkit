@@ -108,7 +108,7 @@ input{appearance:none;position:absolute;z-index:1;inset:0;width:100%;height:24px
   protected empty() { return false; }
   protected update() {
     const c = this.control(), d = this.$<HTMLInputElement>('#d'), v = this.value, [a, b] = this.range ? (Array.isArray(v) ? v : [this.min, this.max]) : [Array.isArray(v) ? v[0] : +v, 0], pc = (x: number) => `${((x - this.min) / (this.max - this.min || 1)) * 100}%`;
-    for (const i of [c, d]) { i.min = String(this.min); i.max = String(this.max); i.step = String(this.step); i.disabled = this.disabled; } c.value = String(a); d.value = String(b); d.hidden = !this.range;
+    for (const i of [c, d]) { i.min = String(this.min); i.max = String(this.max); i.step = String(this.step); i.disabled = this.disabled; } c.value = String(a); d.value = String(b); d.hidden = !this.range; this.$('.top').toggleAttribute('aria-disabled', false); if (this.disabled) this.$('.top').setAttribute('aria-disabled', 'true');
     const r = this.$('.rail'); r.style.setProperty('--a', this.range ? pc(a) : '0%'); r.style.setProperty('--b', this.range ? pc(b) : pc(a)); this.$('.marks').replaceChildren(...(this.marks ?? []).map(m => { const o = typeof m === 'number' ? { value: m, label: `${m}${this.unit}` } : m; return h('span', { style: `inset-inline-start:${((o.value - this.min) / (this.max - this.min || 1)) * 100}%` }, o.label); })); this.$('output').textContent = this.range ? `${a}${this.unit} ${t('to')} ${b}${this.unit}` : `${a}${this.unit}`; this.sync();
   }
 }

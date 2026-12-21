@@ -7,7 +7,7 @@ const kebab = (s: string) => s.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
 let words: Record<string, string> = {};
 /** Translate or reword built-in text. Keys are the English text; `{0}` marks where a value goes. Call before the page draws. */
 export function setLabels(labels: Record<string, string>) { words = { ...words, ...labels }; }
-export const t = (s: string, v?: any) => (words[s] ?? s).replace('{0}', () => String(v));
+export const t = (s: string, ...v: any[]) => (words[s] ?? s).replace(/\{(\d)\}/g, (m, i) => (+i < v.length ? String(v[+i]) : m));
 /** The same, safe inside an HTML template. */
 export const th = (s: string) => t(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const isServer = typeof document === 'undefined';
@@ -56,7 +56,7 @@ export abstract class Hk extends Base {
   /** The animation in force: this element's own, else one set with customize() for its tag or for every element. */
   get motion(): string { return this.animation || custom.get(this.localName)?.animation || custom.get('*')?.animation || ''; }
   /** Play an animation now: its own by default, or any name from ANIMATIONS (for example `shake` to draw the eye). */
-  play(name = this.motion) { return animate(this, name); }
+  play(name = this.motion, o?: AnimateOptions) { return animate(this, name, o); }
   /** Runs each customize() `setup` once for this element, including ones added after it was drawn. */
   private runSetup() {
     for (const f of [custom.get(this.localName)?.setup, custom.get('*')?.setup]) { if (!f) continue; let done = setupDone.get(f); if (!done) setupDone.set(f, done = new WeakSet()); if (!done.has(this)) { done.add(this); f(this); } }
@@ -273,13 +273,18 @@ export const ANIMATIONS: Record<string, Keyframe[]> = {
   pulse: [{ transform: 'none' }, { transform: 'scale(1.06)', offset: 0.5 }, { transform: 'none' }],
 };
 const LONG: Record<string, number> = { bounce: 2.6, shake: 2.4, pulse: 2, pop: 1.8, flip: 1.8 };
-/** Play a named animation on any element. Skipped when the person asked for less motion or the theme turned animation off. */
-export function animate(el: Element, name?: string): Animation | undefined {
+export interface AnimateOptions { /** Play even when the device asks for less motion or the theme turned animation off. Use it only when the person asked for the animation, such as a Play button. */ force?: boolean; /** Milliseconds; by default it follows the theme's `duration`. */ duration?: number; easing?: string; /** Times to play; `Infinity` loops. */ iterations?: number; delay?: number }
+/** True when the device asks for less motion (on Windows: Settings > Accessibility > Visual effects > Animation effects off). */
+export const reducedMotion = () => !isServer && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Play a named animation on any element. Skipped when the person asked for less motion or the theme turned animation off, unless `force` is set. */
+export function animate(el: Element, name?: string, o: AnimateOptions = {}): Animation | undefined {
   const frames = name ? ANIMATIONS[name] : undefined;
-  if (!frames || isServer || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!frames || isServer || !el.animate || (!o.force && reducedMotion())) return;
   const raw = getComputedStyle(el).getPropertyValue('--hk-duration').trim(), d = raw.endsWith('ms') ? parseFloat(raw) : raw.endsWith('s') ? parseFloat(raw) * 1000 : 160;
-  if (!d) return;
-  return el.animate(frames, { duration: Math.max(180, d * 1.5) * (LONG[name!] ?? 1.3), easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (!d && !o.force) return;
+  for (const a of el.getAnimations?.() ?? []) if ((a as any).id === 'hk-play') a.cancel();
+  const a = el.animate(frames, { duration: o.duration ?? Math.max(180, (d || 160) * 1.5) * (LONG[name!] ?? 1.3), easing: o.easing ?? 'cubic-bezier(.2,.8,.2,1)', iterations: o.iterations ?? 1, delay: o.delay ?? 0 });
+  a.id = 'hk-play'; return a;
 }
 /** Show `pop` in the browser's top layer beside `anchor`, kept inside the window, until the returned function runs. */
 export function float(anchor: Element, pop: HTMLElement, o: { side?: Side; align?: 'start' | 'center' | 'end'; gap?: number; match?: boolean; animation?: string; onAway?(): void } = {}): () => void {

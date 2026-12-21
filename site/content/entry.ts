@@ -2,7 +2,7 @@ import { ex, page } from './kit';
 
 const FIELD_KEYS: [string, string][] = [['Tab', 'Move to the next field; leaving a field shows its error']];
 export const ENTRY = [
-  page('form', 'Data entry', 'Form', ['hk-form'], 'edit', 'Lays out fields, checks them all when sent, and gives you the values as one object with real types: numbers stay numbers, multi-selects are lists, checkboxes are true or false.', ['Use it around any set of fields that are saved together.', 'Use a plain `<form>` instead when the browser should post to a server page; every field works there too.'], [
+  page('form', 'Data entry', 'Form', ['hk-form', 'hk-form-actions'], 'edit', 'Lays out fields, checks them all when sent, and gives you the values as one object with real types: numbers stay numbers, multi-selects are lists, checkboxes are true or false.', ['Use it around any set of fields that are saved together.', 'Use a plain `<form>` instead when the browser should post to a server page; every field works there too.'], [
     ex('Order form', 'Press *Place order* with empty fields to see the checks, then fill them in. `finish` fires with the values; `busy` shows the button as loading while you save.', `
       <hk-form id="order" columns="240" summary>
         <hk-input name="name" label="Contact name" required></hk-input>
@@ -50,6 +50,65 @@ export const ENTRY = [
               </Form>
               <Code language="json" code={out} style={{ marginTop: 16 }} />
             </>
+          );
+        }` }),
+    ex('Long form with sticky buttons', 'Put the buttons in `<hk-form-actions sticky>`. While the form is longer than the space it scrolls in, the buttons stay at the bottom, with a line and a shadow; at the end of the form they settle back in place. It works for the page, dialogs, drawers and any box that scrolls. The `start` slot holds text on the other side. Scroll the box.', `
+      <div style="height:380px;overflow:auto;border:1px solid var(--hk-line);border-radius:var(--hk-radius);padding:20px 20px 0">
+        <hk-form id="long" columns="2">
+          <hk-input name="first" label="First name" required></hk-input>
+          <hk-input name="last" label="Last name" required></hk-input>
+          <hk-input name="email" type="email" label="Email" required wide></hk-input>
+          <hk-input name="phone" type="tel" label="Phone"></hk-input>
+          <hk-date name="born" label="Date of birth"></hk-date>
+          <hk-input name="street" label="Street" wide></hk-input>
+          <hk-input name="city" label="Town or city"></hk-input>
+          <hk-input name="post" label="Postcode"></hk-input>
+          <hk-select name="country" label="Country" value="United Kingdom" options='["United Kingdom","Ireland","France","Germany","Kenya","India"]'></hk-select>
+          <hk-select name="lang" label="Language" value="English" options='["English","French","German","Swahili","Hindi"]'></hk-select>
+          <hk-textarea name="notes" label="Notes for the courier" wide></hk-textarea>
+          <hk-checkbox-group name="news" label="Send me" wide options='["Order updates","Offers","The monthly letter"]'></hk-checkbox-group>
+          <hk-checkbox name="terms" label="I agree to the terms" required wide></hk-checkbox>
+          <hk-form-actions sticky>
+            <span slot="start" id="long-note">Fill in the fields marked *</span>
+            <hk-button type="reset" variant="outline">Cancel</hk-button>
+            <hk-button type="submit" icon="check">Save profile</hk-button>
+          </hk-form-actions>
+        </hk-form>
+      </div>`, {
+      wide: true,
+      js: `
+        const form = root.querySelector('#long'), note = root.querySelector('#long-note');
+        form.addEventListener('valueschange', () => { note.textContent = 'Unsaved changes'; });
+        form.addEventListener('finish', () => { note.textContent = 'Saved'; ui.toast('Profile saved', { tone: 'good' }); });`,
+      react: `
+        import { useState } from 'react';
+        import { Button, Checkbox, CheckboxGroup, DateInput, Form, FormActions, Input, Select, Textarea, toast } from 'harborkit/react';
+
+        export default function Example() {
+          const [note, setNote] = useState('Fill in the fields marked *');
+          return (
+            <div style={{ height: 380, overflow: 'auto', border: '1px solid var(--hk-line)', borderRadius: 'var(--hk-radius)', padding: '20px 20px 0' }}>
+              <Form columns={2} onValuesChange={() => setNote('Unsaved changes')} onFinish={() => { setNote('Saved'); toast('Profile saved', { tone: 'good' }); }}>
+                <Input name="first" label="First name" required />
+                <Input name="last" label="Last name" required />
+                <Input name="email" type="email" label="Email" required wide />
+                <Input name="phone" type="tel" label="Phone" />
+                <DateInput name="born" label="Date of birth" />
+                <Input name="street" label="Street" wide />
+                <Input name="city" label="Town or city" />
+                <Input name="post" label="Postcode" />
+                <Select name="country" label="Country" defaultValue="United Kingdom" options={['United Kingdom', 'Ireland', 'France', 'Germany', 'Kenya', 'India']} />
+                <Select name="lang" label="Language" defaultValue="English" options={['English', 'French', 'German', 'Swahili', 'Hindi']} />
+                <Textarea name="notes" label="Notes for the courier" wide />
+                <CheckboxGroup name="news" label="Send me" wide options={['Order updates', 'Offers', 'The monthly letter']} />
+                <Checkbox name="terms" label="I agree to the terms" required wide />
+                <FormActions sticky>
+                  <span slot="start">{note}</span>
+                  <Button type="reset" variant="outline">Cancel</Button>
+                  <Button type="submit" icon="check">Save profile</Button>
+                </FormActions>
+              </Form>
+            </div>
           );
         }` }),
     ex('Fill from data', '`setValues` fills fields from an object, for example a record loaded for editing. `valueschange` fires on every change.', `
@@ -167,6 +226,29 @@ export const ENTRY = [
       </hk-select>`),
     ex('Several choices with search', '`multiple` gives a list as the value. `max-tags` limits the chips shown.', `
       <hk-select label="Origins" multiple searchable clearable max-tags="3" value='["ke","co"]' style="max-width:360px" options='[{"value":"ke","label":"Kenya","group":"Africa"},{"value":"et","label":"Ethiopia","group":"Africa"},{"value":"rw","label":"Rwanda","group":"Africa"},{"value":"co","label":"Colombia","group":"Americas"},{"value":"br","label":"Brazil","group":"Americas"},{"value":"pe","label":"Peru","group":"Americas"},{"value":"id","label":"Indonesia","group":"Asia","note":"New"}]'></hk-select>`),
+    ex('Drag to put them in order', 'With `sortable`, people drag the chosen tags to rank them, and the value keeps that order. From the keyboard, focus a tag and press Alt with an arrow key to move it, or Delete to remove it. Every tag shows, so `max-tags` does not apply.', `
+      <hk-stack gap="12">
+        <hk-select id="rank" label="Your top destinations, best first" multiple sortable searchable value='["Lisbon","Kyoto","Cape Town"]' options='["Lisbon","Kyoto","Cape Town","Reykjavik","Lima","Hanoi","Marrakesh","Vancouver","Tbilisi","Oaxaca"]' style="max-width:520px"></hk-select>
+        <span id="rank-out" style="color:var(--hk-muted)">Order: Lisbon, Kyoto, Cape Town</span>
+      </hk-stack>`, {
+      js: `
+        const s = root.querySelector('#rank'), out = root.querySelector('#rank-out');
+        s.addEventListener('change', () => { out.textContent = 'Order: ' + s.value.join(', '); });`,
+      react: `
+        import { useState } from 'react';
+        import { Select, Stack } from 'harborkit/react';
+
+        const places = ['Lisbon', 'Kyoto', 'Cape Town', 'Reykjavik', 'Lima', 'Hanoi', 'Marrakesh', 'Vancouver', 'Tbilisi', 'Oaxaca'];
+
+        export default function Example() {
+          const [order, setOrder] = useState<string[]>(['Lisbon', 'Kyoto', 'Cape Town']);
+          return (
+            <Stack gap={12}>
+              <Select label="Your top destinations, best first" multiple sortable searchable value={order} options={places} onChange={v => setOrder(v)} style={{ maxWidth: 520 }} />
+              <span style={{ color: 'var(--hk-muted)' }}>Order: {order.join(', ')}</span>
+            </Stack>
+          );
+        }` }),
     ex('Your own entries', '`creatable` adds whatever is typed. Good for tags.', `
       <hk-select label="Tags" multiple creatable placeholder="Type and press Enter" options='["Organic","Washed","Natural"]' style="max-width:360px"></hk-select>`),
     ex('Search on a server', 'With `remote` the list is not filtered here: listen for `search` and set `options` from your server.', `
@@ -327,10 +409,53 @@ export const ENTRY = [
     ex('Marks', '`marks` puts labels under the rail: numbers, or `{ value, label }`.', `<hk-slider label="Roast" value="50" step="25" marks='[{"value":0,"label":"Light"},{"value":25,"label":"City"},{"value":50,"label":"Full city"},{"value":75,"label":"Vienna"},{"value":100,"label":"French"}]' style="max-width:420px"></hk-slider>`),
   ], { keys: [['Arrow keys', 'Step up or down'], ['Page Up and Page Down', 'Bigger steps'], ['Home and End', 'Lowest and highest']] }),
 
-  page('color', 'Data entry', 'Colour', ['hk-color'], 'palette', 'A colour as `#rrggbb`, picked or typed, with optional ready-made swatches.', ['Use it for brand colours, labels and themes.'], [
-    ex('Basic', 'Type a colour or open the picker.', `<hk-color label="Label colour" value="#a8482a" style="max-width:260px"></hk-color>`),
-    ex('Swatches', '`swatches` offers a short list.', `<hk-color label="Tag colour" value="#1d6b57" swatches='["#1d6b57","#a8482a","#27407a","#8a5200","#6b3fa0"]' style="max-width:260px"></hk-color>`),
-  ]),
+  page('color', 'Data entry', 'Colour', ['hk-color'], 'palette', 'A colour field: a swatch and the value, with a picker for the rest. Type `#hex`, `rgb()` or `hsl()`, or open the picker for a saturation and brightness area, hue and opacity sliders, HEX, RGB and HSL inputs, an eyedropper, swatches and recent colours. The value is `#rrggbb` unless you ask for another format.', ['Use it for brand colours, labels, charts and themes.', 'Give people `swatches` when only a few colours fit your design; add `nopicker` to allow only those.'], [
+    ex('Basic', 'Type a colour, or press the swatch to open the picker. Drag in the area and on the hue bar; the arrow keys move them too (Shift for bigger steps).', `<hk-color label="Label colour" value="#a8482a" style="max-width:280px"></hk-color>`),
+    ex('With opacity', '`alpha` adds an opacity slider; a see-through colour is written as `#rrggbbaa`. `recent` keeps the last colours chosen, in this browser.', `<hk-color label="Overlay" alpha recent value="#1d6b5799" style="max-width:280px"></hk-color>`),
+    ex('Swatches', '`swatches` shows ready-made colours under the field and in the picker.', `<hk-color label="Tag colour" value="#1d6b57" swatches='["#1d6b57","#a8482a","#27407a","#8a5200","#6b3fa0","#0b6f74","#b42850","#384657"]' style="max-width:280px"></hk-color>`),
+    ex('Swatches only', 'With `nopicker` the picker holds only the swatches (and recent colours), so people choose from your set.', `<hk-color label="Status colour" nopicker value="#2a62b0" swatches='["#1b7052","#2a62b0","#8a5200","#b3372b","#6b3fa0","#52605b","#0b6f74","#b42850"]' style="max-width:280px"></hk-color>`),
+    ex('Inline panel', '`inline` puts the picker on the page, with no pop-up. Useful in settings screens and side panels.', `<hk-color label="Brand colour" inline recent value="#2a62b0" swatches='["#1d6b57","#2a62b0","#4542c9","#6b3fc0","#b42850","#9a5100","#0b6f74","#384657"]'></hk-color>`),
+    ex('Formats', '`format` sets how the value is written: `hex` (the default), `rgb` or `hsl`. The picker can show any of them while you edit.', `
+      <hk-stack gap="12" style="max-width:280px">
+        <hk-color label="Hex" value="#2a62b0"></hk-color>
+        <hk-color label="RGB" format="rgb" value="rgb(42, 98, 176)"></hk-color>
+        <hk-color label="HSL with opacity" format="hsl" alpha value="hsla(215, 61%, 43%, 0.8)"></hk-color>
+      </hk-stack>`),
+    ex('In a form', 'It joins forms like any field: `name`, `required` and the browser checks. A colour it cannot read shows a message. Clear the first field and send.', `
+      <hk-form id="color-form" columns="2">
+        <hk-color name="primary" label="Primary" required value="#1d6b57"></hk-color>
+        <hk-color name="highlight" label="Highlight" alpha value="#ffe08a"></hk-color>
+        <hk-stack row gap="8" wide><hk-button type="submit">Save colours</hk-button><hk-button type="reset" variant="outline">Reset</hk-button></hk-stack>
+      </hk-form>
+      <hk-code id="color-out" language="json" code="// The values appear here" style="margin-top:16px"></hk-code>`, {
+      wide: true,
+      js: `
+        root.querySelector('#color-form').addEventListener('finish', e => {
+          root.querySelector('#color-out').code = JSON.stringify(e.detail, null, 2);
+        });`,
+      react: `
+        import { useState } from 'react';
+        import { Button, Code, ColorInput, Form, Stack } from 'harborkit/react';
+
+        export default function Example() {
+          const [out, setOut] = useState('// The values appear here');
+          return (
+            <>
+              <Form columns={2} onFinish={values => setOut(JSON.stringify(values, null, 2))}>
+                <ColorInput name="primary" label="Primary" required defaultValue="#1d6b57" />
+                <ColorInput name="highlight" label="Highlight" alpha defaultValue="#ffe08a" />
+                <Stack row gap={8} wide><Button type="submit">Save colours</Button><Button type="reset" variant="outline">Reset</Button></Stack>
+              </Form>
+              <Code language="json" code={out} style={{ marginTop: 16 }} />
+            </>
+          );
+        }` }),
+    ex('Disabled and read-only', '`disabled` greys it out; `readonly` shows the colour and allows copying the text, but no changes.', `
+      <hk-stack gap="12" style="max-width:280px">
+        <hk-color label="Disabled" disabled value="#6b3fa0"></hk-color>
+        <hk-color label="Read-only" readonly value="#0b6f74"></hk-color>
+      </hk-stack>`),
+  ], { keys: [['Alt + Down arrow', 'Open the picker from the text'], ['Arrow keys', 'Move in the area, or along the hue and opacity bars'], ['Shift + arrow keys', 'Steps of 10'], ['Page Up and Page Down', 'Brightness, or hue in steps of 30'], ['Home and End', 'Start and end of a bar'], ['Escape', 'Close the picker']] }),
 
   page('upload', 'Data entry', 'Upload', ['hk-upload'], 'upload', 'Choose files or drop them in. Files of the wrong type or size are refused with a message.', ['Use it inside a form; the files are sent with it.'], [
     ex('Basic', 'One file at a time.', `<hk-upload label="Invoice" accept=".pdf" hint="PDF only" style="max-width:420px"></hk-upload>`),
