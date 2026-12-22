@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- **Fix - drop-down lists looked complete when they were not:** `<hk-select>`, `<hk-autocomplete>` and `<hk-cascader>` lists were 280-300 px tall with 34 px rows, so 8 options showed with an empty strip below and no sign of more. On Windows the scrollbar stays hidden until hover, so the last options seemed missing. Lists are now 7.5 rows tall (half a row always peeks), and every scrolling list and pop-up (menus, time picker columns) shows a soft shadow at the edge while there is more to scroll. Source exports `CUE` (the scroll-shadow background) and `listHeight(row, rows)`.
+- **Chart `fill`:** `<hk-chart fill>` takes the height of its box (for example a panel stretched by a taller neighbour) instead of a fixed `height`, redraws when that box is resized, and is never shorter than `--hk-chart-min-height` (160px).
+
 ## 0.4.0
 
 - **Grid actions:** `actions` adds a column of row buttons (pinned to the end by default, `actionsColumn` sets place, title, width and how many are buttons) with the rest in a More menu. Each action can be hidden per row, disabled with a reason shown as its tooltip, `tone: 'danger'`, ask first with `confirm`, and a returned promise shows a spinner until it settles (a failure shows its message). Enter or Space on the actions cell opens every action from the keyboard, and right-click lists them too.

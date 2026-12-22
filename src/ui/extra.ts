@@ -259,8 +259,9 @@ type TimeModel = { t: number[]; series: { name: string; values: (number | null)[
 
 /** Charts drawn as SVG with no other package: line, area, bar, combo (bar and line, two axes), pie, donut, sparkline, scatter, bubble, heatmap, box plot, histogram, waterfall, sunburst, time series (with a range slider), radar and funnel. Every part can be changed with `options`, CSS custom properties (`--hk-chart-1` to `--hk-chart-8`, `--hk-chart-grid`, `--hk-chart-axis`, `--hk-chart-font-size`, `--hk-chart-line-width`, `--hk-chart-area-opacity`, `--hk-chart-up`, `--hk-chart-down`, `--hk-chart-total`, `--hk-chart-heat-low`, `--hk-chart-heat-high`, `--hk-chart-table-height`) and `::part()`. Points can be reached with the keyboard, and the numbers are always in a table for screen readers (or on screen with `table`). */
 export class HkChart extends Hk {
-  static props = { type: ['s', 'line'], data: ['j'], colors: ['j'], stacked: ['b'], smooth: ['b'], height: ['n'], label: ['s'], unit: ['s'], legend: ['s', 'bottom'], min: ['n'], max: ['n'], options: ['j'], table: ['s'], bins: ['n'], horizontal: ['b'], zoom: ['j'] } as any;
-  static css = SR + `:host{display:block;--c0:var(--hk-chart-1,var(--hk-accent));--c1:var(--hk-chart-2,var(--hk-info));--c2:var(--hk-chart-3,var(--hk-warn));--c3:var(--hk-chart-4,light-dark(#7a4fb5,#c3a5ee));--c4:var(--hk-chart-5,var(--hk-danger));--c5:var(--hk-chart-6,light-dark(#1f7a8c,#86cfdf));--c6:var(--hk-chart-7,light-dark(#a8467a,#f0a0c8));--c7:var(--hk-chart-8,var(--hk-muted))}
+  static props = { type: ['s', 'line'], data: ['j'], colors: ['j'], stacked: ['b'], smooth: ['b'], height: ['n'], label: ['s'], unit: ['s'], legend: ['s', 'bottom'], min: ['n'], max: ['n'], options: ['j'], table: ['s'], bins: ['n'], horizontal: ['b'], zoom: ['j'], fill: ['b'] } as any;
+  static css = SR + `:host([fill]){height:100%;min-height:var(--hk-chart-min-height,160px)}:host([fill]) :is(.w,.body,.main){flex:1 1 auto;min-height:0}:host([fill]) .w{height:100%}:host([fill]) .plot{flex:1 1 auto;height:auto;min-height:var(--hk-chart-min-height,160px)}
+:host{display:block;--c0:var(--hk-chart-1,var(--hk-accent));--c1:var(--hk-chart-2,var(--hk-info));--c2:var(--hk-chart-3,var(--hk-warn));--c3:var(--hk-chart-4,light-dark(#7a4fb5,#c3a5ee));--c4:var(--hk-chart-5,var(--hk-danger));--c5:var(--hk-chart-6,light-dark(#1f7a8c,#86cfdf));--c6:var(--hk-chart-7,light-dark(#a8467a,#f0a0c8));--c7:var(--hk-chart-8,var(--hk-muted))}
 :host([type=sparkline]){display:inline-block;width:120px;vertical-align:middle}:host([type=sparkline]) .cap{display:none}.w{display:flex;flex-direction:column;gap:10px}.cap{font-weight:600}.cap:empty{display:none}
 .body{display:flex;flex-direction:column;gap:10px;min-width:0}.l-top{flex-direction:column-reverse}.l-right,.l-left{flex-direction:row;align-items:center}.l-left{flex-direction:row-reverse}.l-none>.lg{display:none}.l-right>.lg,.l-left>.lg{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;flex:none;max-width:40%}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.plot{position:relative;min-width:0;height:var(--ch,240px)}svg{display:block;width:100%;height:100%;overflow:visible;touch-action:pan-y;font-size:var(--hk-chart-font-size,12px)}
@@ -288,6 +289,8 @@ export class HkChart extends Hk {
   /** Bars and areas: stack the series instead of placing them side by side. */ declare stacked: boolean;
   /** Lines and areas: smooth curves that never overshoot the data (same as `options.curve: 'smooth'`). */ declare smooth: boolean;
   /** Height in pixels. Defaults to 240 (300 for sunburst and radar, 36 for a sparkline). A time series adds its range slider below. */ declare height: number | undefined;
+  /** Take the height of the box the chart is in (a panel stretched by its row, a flex/grid cell) instead of a fixed height;
+   *  the plot redraws when that box is resized. Never shorter than `--hk-chart-min-height` (160px). `height` is ignored. */ declare fill: boolean;
   /** Title above the chart, also its accessible name. */ declare label: string;
   /** Written after every value in tooltips, labels and the table, such as ` kg` or `%`. */ declare unit: string;
   /** Where the legend sits: `bottom`, `top`, `left`, `right` or `none`. Click an entry to hide that series. */ declare legend: 'bottom' | 'top' | 'left' | 'right' | 'none';
@@ -321,7 +324,8 @@ export class HkChart extends Hk {
     b.addEventListener('dblclick', () => { this.zr = null; this.bSet(); this.paint(false); this.emitZoom(); });
     b.addEventListener('keydown', e => this.bKey(e));
   }
-  protected mounted() { this.ro ??= new ResizeObserver(() => { const w = this.$('.plot').clientWidth; if (w !== this.w) { this.w = w; this.draw(false); } }); this.ro.observe(this); }
+  protected mounted() { this.ro ??= new ResizeObserver(() => { const p = this.$('.plot'), w = p.clientWidth, h = this.fill ? p.clientHeight : 0; if (w !== this.w || h !== this.fh) { this.w = w; this.fh = h; this.draw(false); } }); this.ro.observe(this); }
+  private fh = 0;
   protected unmounted() { this.ro?.disconnect(); cancelAnimationFrame(this.raf); }
   private get pie() { return this.type === 'pie' || this.type === 'donut'; }
   private norm(): ChartData & { series: ChartSeries[] } {
@@ -361,7 +365,7 @@ export class HkChart extends Hk {
     return this.tw(c) <= room ? c : '';
   }
   private clip(s: string, max: number) { if (this.tw(s) <= max) return s; let a = s; while (a.length > 1 && this.tw(a + '…') > max) a = a.slice(0, -1); return a + '…'; }
-  private hgt() { return this.height || (this.type === 'sparkline' ? 36 : this.type === 'sunburst' || this.type === 'radar' ? 300 : 240); }
+  private hgt() { if (this.fill) { const h = this.$('.plot')?.clientHeight; if (h) return h; } return this.height || (this.type === 'sparkline' ? 36 : this.type === 'sunburst' || this.type === 'radar' ? 300 : 240); }
   private curveMode(): 'linear' | 'smooth' | 'step' { return this.o.curve ?? (this.smooth ? 'smooth' : 'linear'); }
   /** Show or hide one series (one slice in a pie or funnel, one top-level branch in a sunburst), as clicking its legend entry does. */
   toggle(index: number, show?: boolean) {
@@ -373,7 +377,7 @@ export class HkChart extends Hk {
     const k = JSON.stringify([this.type, this.data, this.stacked]); const anim = k !== this.key; if (anim) { this.key = k; this.off.clear(); this.cur = 0; this.fpath = []; }
     const zk = JSON.stringify(this.zoom ?? null); if (zk !== this.zkey) { this.zkey = zk; const z = this.zoom; const a = Array.isArray(z) ? parseTime(z[0]) : NaN, b = Array.isArray(z) ? parseTime(z[1]) : NaN; this.zr = Number.isFinite(a) && Number.isFinite(b) && b > a ? [a, b] : null; }
     const tm = this.tableMode(); if (tm !== this.tmode) { this.tmode = tm; this.tblOpen = tm === 'open' || tm === 'always'; }
-    this.$('.cap').textContent = this.label; this.$('.plot').style.setProperty('--ch', `${this.hgt()}px`);
+    this.$('.cap').textContent = this.label; if (this.fill) this.$('.plot').style.removeProperty('--ch'); else this.$('.plot').style.setProperty('--ch', `${this.hgt()}px`);
     this.w = this.$('.plot').clientWidth; this.o = this.opts(); this.draw(anim && !reduced() && this.o.animation !== false);
   }
   private opts(): ChartOptions { const o = this.options as any; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }

@@ -1,4 +1,4 @@
-import { FIELD, FIELD_PROPS, Field, POP, VirtualRows, define, float, h, icon, stop, t, th } from './base';
+import { CUE, FIELD, FIELD_PROPS, Field, POP, VirtualRows, define, float, h, icon, stop, t, th } from './base';
 
 const two = (n: number) => String(n).padStart(2, '0');
 /** "9", "9:30", "21:30:15", "9.30pm", "9 am" to seconds after midnight; null when it is not a time. */
@@ -14,7 +14,7 @@ const fmt = (s: number, sec: boolean) => `${two(Math.floor(s / 3600))}:${two(Mat
 export class HkTime extends Field {
   static opens = true;
   static props = { ...FIELD_PROPS, seconds: ['b'], hour12: ['b'], step: ['n', 1], min: ['s'], max: ['s'], clearable: ['b'], locale: ['s'] } as any;
-  static css = FIELD + POP + `.pop{padding:0}.cols{display:flex}.col{width:62px;height:232px;margin:0;padding:4px;list-style:none;overflow:auto;scrollbar-width:thin;border-inline-end:1px solid var(--hk-line);outline:0}.col:last-child{border:0}.col li{display:grid;place-items:center;height:32px;margin-bottom:2px;border-radius:calc(var(--hk-control-radius) - 2px);font-variant-numeric:tabular-nums;cursor:pointer}.col li:hover{background:color-mix(in srgb,var(--hk-text) 7%,transparent)}.col li[aria-selected=true]{font-weight:650;color:var(--hk-accent);background:color-mix(in srgb,var(--hk-accent) 13%,transparent)}.col li.at{outline:2px solid var(--hk-accent);outline-offset:-2px}.col li[aria-disabled=true]{opacity:.35;cursor:default}
+  static css = FIELD + POP + `.pop{padding:0}.cols{display:flex}.col{width:62px;height:232px;margin:0;padding:4px;list-style:none;overflow:auto;scrollbar-width:thin;background:${CUE};border-inline-end:1px solid var(--hk-line);outline:0}.col:last-child{border:0}.col li{display:grid;place-items:center;height:32px;margin-bottom:2px;border-radius:calc(var(--hk-control-radius) - 2px);font-variant-numeric:tabular-nums;cursor:pointer}.col li:hover{background:color-mix(in srgb,var(--hk-text) 7%,transparent)}.col li[aria-selected=true]{font-weight:650;color:var(--hk-accent);background:color-mix(in srgb,var(--hk-accent) 13%,transparent)}.col li.at{outline:2px solid var(--hk-accent);outline-offset:-2px}.col li[aria-disabled=true]{opacity:.35;cursor:default}
 .foot{display:flex;justify-content:space-between;gap:8px;padding:8px;border-top:1px solid var(--hk-line)}.foot button{height:30px;padding:0 12px;border-radius:var(--hk-control-radius);font-weight:500}#now{color:var(--hk-accent)}#ok{color:var(--hk-on-accent);background:var(--hk-accent)}`;
   declare seconds: boolean; /** Show 1 to 12 with AM and PM. */ declare hour12: boolean; /** Minutes between choices in the list. */ declare step: number; /** HH:MM */ declare min: string; declare max: string; declare clearable: boolean; declare locale: string;
   private close?: () => void; private draft: number | null = null; private col = 0;

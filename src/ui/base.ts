@@ -253,8 +253,18 @@ export function iconSvg(name: string, o: { size?: number; color?: string; stroke
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}" color="${c}">${bg}${body}</svg>`;
 }
 
+// ---- scroll cue ----------------------------------------------------------
+/** Background layers for any scrolling list: a soft shadow shows at the top/bottom edge while there is more to scroll
+ *  that way, and disappears at the end. Windows hides overlay scrollbars until hover, so without it a list that is cut
+ *  between rows looks complete and its last items seem missing. Append `${CUE}` (then the base colour) to a background. */
+export const CUE = 'linear-gradient(var(--hk-surface) 33%,transparent) top/100% 20px no-repeat local,linear-gradient(transparent,var(--hk-surface) 67%) bottom/100% 20px no-repeat local,'
+  + 'radial-gradient(farthest-side at 50% 0,color-mix(in srgb,var(--hk-text) 18%,transparent),transparent) top/100% 10px no-repeat scroll,'
+  + 'radial-gradient(farthest-side at 50% 100%,color-mix(in srgb,var(--hk-text) 18%,transparent),transparent) bottom/100% 10px no-repeat scroll';
+/** Height for a scrolling list of rows: whole rows plus half of one, so a cut row always shows there is more below. */
+export const listHeight = (row: number, rows = 7) => `${row * rows + Math.round(row / 2)}px`;
+
 // ---- floating panels -----------------------------------------------------
-export const POP = `.pop{position:fixed;inset:auto;margin:0;padding:6px;overflow:auto;scrollbar-width:var(--hk-scroll,thin);color:var(--hk-text);background:var(--hk-surface);border:1px solid var(--hk-line);border-radius:var(--hk-radius);box-shadow:var(--hk-sh-2);font-weight:400;text-align:start}
+export const POP = `.pop{position:fixed;inset:auto;margin:0;padding:6px;overflow:auto;scrollbar-width:var(--hk-scroll,thin);color:var(--hk-text);background:${CUE},var(--hk-surface);border:1px solid var(--hk-line);border-radius:var(--hk-radius);box-shadow:var(--hk-sh-2);font-weight:400;text-align:start}
 .pop:not(:popover-open){display:none!important}.pop:popover-open{animation:pop var(--hk-duration) ease-out}@keyframes pop{from{opacity:0;transform:translateY(-5px)}}`;
 export type Side = 'bottom' | 'top' | 'left' | 'right';
 

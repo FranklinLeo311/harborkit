@@ -217,3 +217,29 @@ test('cropper: square box, crop size, keyboard move and resize, zoom and rotate'
   const wb = await wide.evaluate(e => (e as any).box); expect(Math.abs(wb.width / wb.height - 16 / 9)).toBeLessThan(0.03); expect(wb.rotation).toBe(90);
   await axe(page, 'cropper page');
 });
+
+// 0.4.1: a long drop-down list must show that it goes on (half a row peeks + edge shadow), never end cleanly between rows;
+// <hk-chart fill> must take the height of its box.
+test('select list shows half a row and a scroll cue when there are more options; chart fill takes the box height', async ({ page }) => {
+  await open(page, '');
+  await page.evaluate(async () => {
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:20px;top:20px;width:300px;z-index:99999;background:#fff';
+    const sel = document.createElement('hk-select') as any; sel.id = 'cue-sel'; sel.options = Array.from({ length: 12 }, (_, i) => `Option ${i + 1}`);
+    const chartBox = document.createElement('div'); chartBox.style.cssText = 'height:420px;display:flex;flex-direction:column';
+    const chart = document.createElement('hk-chart') as any; chart.type = 'bar'; chart.fill = true; chart.legend = 'none';
+    chart.data = { labels: ['a', 'b', 'c'], series: [{ name: 's', values: [1, 2, 3] }] };
+    chart.id = 'fill-chart'; chartBox.append(chart); box.append(sel, chartBox); document.body.append(box);
+  });
+  await page.locator('#cue-sel').getByRole('combobox').click();
+  await page.waitForTimeout(300);
+  const m = await page.evaluate(() => {
+    const sel = document.querySelector('#cue-sel') as any, chart = document.querySelector('#fill-chart') as any;
+    const list = sel.shadowRoot.querySelector('[role=listbox]') as HTMLElement;
+    const plot = chart.shadowRoot.querySelector('.plot') as HTMLElement;
+    return { h: list.clientHeight, more: list.scrollHeight - list.clientHeight, bg: getComputedStyle(list).backgroundImage, plot: plot.clientHeight };
+  });
+  expect(m.more).toBeGreaterThan(0);
+  expect(m.h % 34, 'a partly shown row must peek below the last whole row').toBeGreaterThanOrEqual(12);
+  expect(m.bg).toContain('gradient');
+  expect(m.plot).toBeGreaterThan(300);
+});
