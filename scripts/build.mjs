@@ -13,7 +13,7 @@ for (const [name, entry] of [['react', 'src/react/index.ts'], ['core', 'src/core
   for (const format of ['esm', 'cjs']) await build({ ...base, entryPoints: [entry], outfile: `dist/${name}/index.${format === 'esm' ? 'js' : 'cjs'}`, format, external, banner: name === 'react' ? client : {} });
 await build({ ...base, entryPoints: ['src/styles.css'], outfile: 'dist/styles.css' });
 // Components: separate files that share their common code, so a page loads only what it imports.
-const PARTS = ['index', 'display', 'inputs', 'choices', 'select', 'date', 'overlays', 'navigation', 'appearance', 'layout', 'shell', 'code', 'data', 'pickers', 'form', 'guide', 'more', 'icons', 'extra'];
+const PARTS = ['index', 'display', 'inputs', 'choices', 'select', 'date', 'overlays', 'navigation', 'appearance', 'layout', 'shell', 'code', 'data', 'pickers', 'form', 'guide', 'more', 'icons', 'extra', 'app'];
 await build({ ...base, plugins: [tightCss], entryPoints: [...PARTS.map(p => `src/ui/${p}.ts`), 'src/ui/react.ts'], outdir: 'dist/ui', format: 'esm', splitting: true, chunkNames: 'shared-[hash]', external });
 for (const n of ['index', 'react']) await build({ ...base, plugins: [tightCss], entryPoints: [`src/ui/${n}.ts`], outfile: `dist/ui/${n}.cjs`, format: 'cjs', external });
 writeFileSync('dist/ui/react.js', '"use client";' + readFileSync('dist/ui/react.js', 'utf8'));

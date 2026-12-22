@@ -8,6 +8,7 @@ export const OPERATORS: Record<ColumnType, FilterOp[]> = {
   boolean: ['equals', 'empty', 'notEmpty'],
   select: ['anyOf', 'noneOf', 'equals', 'notEquals', 'empty', 'notEmpty'],
   sparkline: ['empty', 'notEmpty'],
+  tags: ['anyOf', 'noneOf', 'contains', 'notContains', 'empty', 'notEmpty'],
 };
 export const isGroup = (r: FilterRule | FilterGroup): r is FilterGroup => 'rules' in r;
 type Test = (row: any) => boolean;
@@ -22,7 +23,8 @@ function compileRule(rule: FilterRule, columns: Map<string, Column>): Test | nul
   if (op === 'anyOf' || op === 'noneOf') {
     if (!Array.isArray(value) || !value.length) return null;
     const set = new Set(value.map(v => (isBlank(v) ? '' : String(v)))), want = op === 'anyOf';
-    return r => { const v = get(r); return set.has(isBlank(v) ? '' : String(v)) === want; };
+    // A list value (tags) matches when any of its items is chosen.
+    return r => { const v = get(r); return (Array.isArray(v) ? (v.length ? v.some(x => set.has(isBlank(x) ? '' : String(x))) : set.has('')) : set.has(isBlank(v) ? '' : String(v))) === want; };
   }
   // A rule the user has not finished typing must not hide every row.
   if (isBlank(value)) return null;
@@ -57,7 +59,7 @@ function compileRule(rule: FilterRule, columns: Map<string, Column>): Test | nul
   if (op === 'matches') {
     try { const re = new RegExp(String(value), 'i'); return r => re.test(String(get(r) ?? '')); } catch { return null; }
   }
-  const x = String(value).toLowerCase(), low = (r: any) => String(get(r) ?? '').toLowerCase();
+  const x = String(value).toLowerCase(), low = (r: any) => { const v = get(r); return (Array.isArray(v) ? v.join(', ') : String(v ?? '')).toLowerCase(); };
   switch (op) {
     case 'contains': return r => low(r).includes(x);
     case 'notContains': return r => !low(r).includes(x);

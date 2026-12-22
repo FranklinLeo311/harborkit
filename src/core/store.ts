@@ -4,7 +4,7 @@ import { compileFilter, compileQuick, ruleKeys } from './filter';
 import { RowMetrics } from './metrics';
 import { sortRows } from './sort';
 import type {
-  AppliedChange, CellChange, Column, ColumnGroup, DisplayRow, GridOptions, GridState, GroupNode, Range, RowId, UiState,
+  AppliedChange, CellChange, Column, ColumnGroup, DisplayRow, FilterGroup, FilterRule, GridOptions, GridState, GroupNode, Range, RowId, UiState,
 } from './types';
 import { checkValue, compareValues, formatValue, isBlank, parseText, readValue, toIsoDay } from './values';
 
@@ -19,7 +19,7 @@ export interface Layout<R = any> {
   all: LaidColumn<R>[]; left: LaidColumn<R>[]; center: LaidColumn<R>[]; right: LaidColumn<R>[];
   leftWidth: number; centerWidth: number; rightWidth: number; total: number; byKey: Map<string, LaidColumn<R>>;
 }
-export interface UtilityColumns { select?: boolean; rowNumbers?: boolean; drag?: boolean; detail?: boolean }
+export interface UtilityColumns { select?: boolean; rowNumbers?: boolean; drag?: boolean; detail?: boolean; actions?: { width: number; title: string; pin: 'left' | 'right' | null } }
 interface Display { codes: Int32Array; depths: Uint8Array | null; nodes: GroupNode[]; byRow: Map<number, GroupNode> | null; root: GroupNode | null; total: number; pageStart: number; matched: number }
 
 export const defaultState = (): GridState => ({
@@ -163,6 +163,8 @@ export class GridStore<R = any> {
         body = body.filter(c => !fixed.has(c.key));
         if (narrow) { body = [...l, ...body, ...r]; l = []; r = []; }
       }
+      const a = u.actions, acts: Column<R> | null = a && !this.listColumn && !pivotCols ? { ...util('__actions', a.width), title: a.title } : null;
+      if (acts) { if (a!.pin === 'left') lead.push(acts); else if (a!.pin === 'right') r = [...r, acts]; else body = [...body, acts]; }
       const sections = [[...lead, ...l], body, r];
       const clamp = (c: Column<R>, w: number) => Math.max(c.minWidth ?? 56, Math.min(c.maxWidth ?? Infinity, w));
       const flat = sections.flat(), width = new Map<string, number>();
@@ -226,11 +228,13 @@ export class GridStore<R = any> {
     else this.set({ sort: rest.filter(s => s.key !== key) });
   }
   /** Replace the rule that the header filter or facet list owns for a column. */
-  setColumnFilter(key: string, rule: { op: any; value?: any } | null) {
-    const id = `col:${key}`, rules = this.state.filter.rules.filter(r => !('key' in r) || r.id !== id);
-    this.set({ filter: { ...this.state.filter, rules: rule ? [...rules, { id, key, ...rule }] : rules } });
+  /** A rule, or a group of rules such as two conditions joined by and/or, owned by one column's filter. */
+  setColumnFilter(key: string, rule: { op: any; value?: any } | FilterGroup | null) {
+    const id = `col:${key}`, rules = this.state.filter.rules.filter(r => r.id !== id);
+    const own = rule && 'rules' in rule ? { ...rule, id, rules: rule.rules.map(r => ('rules' in r ? r : { ...r, key })) } : rule ? { id, key, ...rule } : null;
+    this.set({ filter: { ...this.state.filter, rules: own ? [...rules, own as FilterRule | FilterGroup] : rules } });
   }
-  columnFilter(key: string) { return this.state.filter.rules.find((r): r is any => 'key' in r && r.id === `col:${key}`); }
+  columnFilter(key: string): any { return this.state.filter.rules.find(r => r.id === `col:${key}`); }
 
   // ---- row identity -------------------------------------------------------
   idOf(row: R): RowId { return this.opts.getRowId ? this.opts.getRowId(row) : (row as any).id; }
@@ -560,8 +564,12 @@ export class GridStore<R = any> {
     const m = new Map<string, { value: any; label: string; count: number }>();
     for (const r of this.rows) {
       if (r === undefined) continue;
-      const v = readValue(c, r), k = isBlank(v) ? '' : String(v), hit = m.get(k);
-      if (hit) hit.count++; else if (m.size < limit) m.set(k, { value: k, label: k === '' ? '(blank)' : formatValue(c, v, r), count: 1 });
+      const v = readValue(c, r);
+      // Each item of a list (tags) is its own choice.
+      for (const x of Array.isArray(v) && v.length ? v : [v]) {
+        const k = isBlank(x) ? '' : String(x), hit = m.get(k);
+        if (hit) hit.count++; else if (m.size < limit) m.set(k, { value: k, label: k === '' ? '(blank)' : formatValue(Array.isArray(v) ? { ...c, type: 'select' } : c, x, r), count: 1 });
+      }
     }
     return [...m.values()].sort((a, b) => compareValues(a.label, b.label));
   }
@@ -701,7 +709,7 @@ export class GridStore<R = any> {
   private editText(c: Column<R>, row: R): any {
     const v = readValue(c, row);
     if (c.editor || c.type === 'boolean' || c.type === 'select') return v;
-    return isBlank(v) ? '' : c.type === 'date' ? toIsoDay(v) : String(v);
+    return isBlank(v) ? '' : c.type === 'date' ? toIsoDay(v) : c.type === 'tags' ? formatValue(c, v, row) : String(v);
   }
   setDraft(key: string, value: any) {
     const e = this.ui.edit;

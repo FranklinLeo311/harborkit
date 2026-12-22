@@ -6,7 +6,7 @@
 
 **[Documentation and live examples](https://harborkit.vercel.app)** · [All components](https://harborkit.vercel.app/components) · [Playground](https://harborkit.vercel.app/playground) · [GitHub](https://github.com/FranklinLeo311/harborkit) · [npm](https://www.npmjs.com/package/harborkit)
 
-Free, MIT-licensed UI components: 91 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
+Free, MIT-licensed UI components: 95 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
 
 They are standard web components, so they work in React, Vue, Angular, Svelte and plain HTML, including pages made by Python, Java, PHP, .NET, Go, Ruby or Rust.
 
@@ -74,7 +74,7 @@ Every tag starts with `hk-`. `import 'harborkit'` loads all of them except the g
 | What you load | gzip |
 |---|---|
 | Select, or date, with everything it needs | 17 kB |
-| All 91 elements (charts and colour picker included) | 125 kB as a script tag, 145 kB as modules |
+| All 95 elements (charts and colour picker included) | 136 kB as a script tag, 145 kB as modules |
 | Theme for React Native (`harborkit/native`) | 1.5 kB |
 | Data grid for React | 39 kB |
 | Data grid for any page | 51 kB |
@@ -157,14 +157,15 @@ Rows need a unique `id`, or pass `getRowId`. Keep `rows`, `columns`, `tree` and 
 | Area | Included |
 |---|---|
 | Columns | pin, resize, fit, reorder, hide, flex, header groups, spans, merged rows |
-| Rows | virtual scrolling past a million rows, pin, reorder, details, auto height, paging, cards |
-| Find data | multi-column sort, header filters, value lists, nested and/or rules, search, find with highlight |
+| Rows | virtual scrolling past a million rows, pin, reorder, details, auto height, numbered paging, cards |
+| Actions | row action buttons with a More menu, confirm, disabled reasons and busy spinners; bulk actions for selected rows; title and toolbar buttons |
+| Find data | multi-column sort, header filter row, a filter button per header (two conditions or a value checklist, applied with Apply), active-filter chips, nested and/or rules, search, find with highlight |
 | Structure | grouping, summaries, pivot, tree data, lazy children |
 | Editing | cell or row editing, validation, undo/redo, rollback when a save fails |
 | Spreadsheet | ranges, copy/paste, drag-fill series, range totals, quick chart |
 | Data source | on-demand server rows, endless lists, live updates |
 | Output | Excel, CSV, JSON, Markdown, print |
-| Display | data bars, colour scales, cell rules, sparklines, change flashes |
+| Display | data bars, colour scales, cell rules, sparklines, change flashes, list (`tags`) cells with +N |
 | App fit | themes and an Appearance editor, dark mode, right-to-left, labels, saved views, keyboard use |
 
 Not included yet: formulas, Excel import, standalone charts.
@@ -181,6 +182,18 @@ const source = { blockSize: 100, getRows: async ({ start, end, sort, filter, sig
 
 // Save edits. A rejected promise puts the old value back.
 <DataGrid rows={rows} columns={columns} onCommit={changes => api.save(changes)} />
+
+// Row actions, bulk actions and toolbar buttons
+<DataGrid rows={rows} columns={columns} checkboxes title="Orders"
+  toolbarActions={[{ label: 'Add order', icon: 'plus', tone: 'primary', run: () => add() }]}
+  actions={[
+    { label: 'Edit', icon: 'edit', disabled: r => r.locked && 'Locked orders cannot change', run: r => edit(r) },
+    { label: 'Delete', icon: 'trash', tone: 'danger', placement: 'menu', confirm: r => `Delete ${r.order}?`, run: r => api.remove(r.id) },
+  ]}
+  bulkActions={[{ label: 'Delete', icon: 'trash', tone: 'danger', confirm: l => `Delete ${l.length} orders?`, run: (l, { clearSelection }) => api.removeMany(l).then(clearSelection) }]} />
+
+// A filter button in every header, with chips for the active filters
+<DataGrid rows={rows} columns={columns} columnFilters initialState={{ pageSize: 25 }} />
 
 // Start grouped with totals
 <DataGrid rows={rows} columns={columns} initialState={{ groupBy: ['team'], summaries: { qty: 'sum' } }} />

@@ -100,7 +100,7 @@ test('downloads Excel and CSV', async ({ page }) => {
   await open(page); for (const [name, sig] of [['Excel (.xlsx)', 'PK'], ['CSV', '﻿Lot']]) { await page.getByRole('button', { name: 'Export' }).click(); const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name }).click()]); expect(readFileSync((await d.path())!, 'utf8').startsWith(sig)).toBe(true); }
 });
 test('pages', async ({ page }) => {
-  await open(page); await grid(page, g => g.set({ pageSize: 50 })); await page.getByLabel('Next page').click(); await expect(cell(page, 0, 'lot')).toHaveText('Lot 51'); await expect(page.locator('.hk-pager')).toContainText('Page 2 of 100');
+  await open(page); await grid(page, g => g.set({ pageSize: 50 })); await page.getByLabel('Next page').click(); await expect(cell(page, 0, 'lot')).toHaveText('Lot 51'); await expect(page.locator('.hk-pager .hk-range')).toHaveText(`51–100 of ${(5000).toLocaleString('en-US')}`); await expect(page.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 test('tree data totals children and loads lazily', async ({ page }) => {
   await open(page, 'tree'); await expect(cell(page, 0, 'hours')).toHaveText('42'); await cell(page, 0, '__group').locator('button').click(); await expect(cell(page, 1, '__group')).toHaveText('Slates'); await page.getByRole('button', { name: 'Garden' }).click(); await expect(page.locator('.hk-window')).toContainText('Beds');

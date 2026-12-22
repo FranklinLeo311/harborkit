@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+- **Grid actions:** `actions` adds a column of row buttons (pinned to the end by default, `actionsColumn` sets place, title, width and how many are buttons) with the rest in a More menu. Each action can be hidden per row, disabled with a reason shown as its tooltip, `tone: 'danger'`, ask first with `confirm`, and a returned promise shows a spinner until it settles (a failure shows its message). Enter or Space on the actions cell opens every action from the keyboard, and right-click lists them too.
+- **Bulk actions:** `bulkActions` replace the toolbar while rows are selected ("3 selected", the buttons, Clear selection), with the same confirm and spinner.
+- **Title and toolbar buttons:** `title` and `toolbarActions` (Reload, Add row…, `tone: 'primary'`, `iconOnly`).
+- **Filter from the header:** `columnFilters` puts a filter button in every header. It opens up to two conditions joined by And or Or, or a searchable checklist of values with counts and Select all; nothing changes until Apply, and Reset clears it. The button shows when a column is filtered.
+- **Filter chips:** active filters and the search show as chips under the toolbar (on with `columnFilters`, or `filterChips`): click one to change it, × removes it, Clear all empties everything.
+- **Numbered pager:** page buttons with gaps, "1–25 of 480" and rows per page (`pager: 'simple'` keeps "Page 1 of 20").
+- **List values:** column `type: 'tags'` shows the first value and a +N button that lists the rest (`wrap` shows them all); the value checklist and filters match any item, and typing or pasting "a, b" makes a list.
+- **Columns panel:** drag to reorder (Alt and an arrow key from the keyboard), pin to the start or end, and a shown/total count.
+- **New app elements** in `harborkit/app`: `<hk-notifications>` (bell with unread count, Unread / All / Pinned tabs, type chips, read / pin / remove, Mark all read, popover or drawer, `add()` for live updates), `<hk-session-timeout>` (idle warning with a countdown ring, Stay signed in / Log out, synced across tabs with `channel`), `<hk-user-menu>` (avatar menu with name, email, role, status and actions) and `<hk-keytips>` (hold Alt to see key letters on any `data-keytip` element, Alt+key to use it, Alt+/ lists them).
+- Grid icons: edit, trash, eye, copy, refresh, check, mail, link, lock, dots; any other name (such as `tabler:send`) is drawn by `<hk-icon>`.
+
 ## 0.3.0
 
 - **Charts:** `<hk-chart>` gains 12 types: `scatter`, `bubble`, `heatmap`, `boxplot`, `histogram`, `waterfall`, `combo` (bars and lines, second axis), `sunburst` (click to zoom), `timeseries` (date axis and a range slider), `radar`, `funnel`, and horizontal bars. One `options` object sets axis titles, number formats, grid, legend place, value labels, line width, points, curves, bar radius and gap, reference lines and notes; `formatTooltip` and `formatValue` take functions; CSS variables and `::part` names reach every piece. `table` adds a "Show table" button with the data.

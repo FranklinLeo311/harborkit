@@ -31,7 +31,7 @@ const { PAGES, GROUPS } = await import('data:text/javascript;base64,' + Buffer.f
 // The guide list lives in site/docs.ts, which needs a browser; read the ids and titles from its source.
 const DOCS = [...readFileSync(path.join(root, 'site/docs.ts'), 'utf8').matchAll(/\{ id: '([\w-]+)', title: '([^']+)'/g)].map(m => ({ id: m[1], title: m[2] }));
 const DOC_TEXT = {
-  'getting-started': 'Install HarborKit from npm or a script tag and use its 91 UI components in React, Vue, Angular, Svelte or plain HTML in a few minutes.',
+  'getting-started': 'Install HarborKit from npm or a script tag and use its 95 UI components in React, Vue, Angular, Svelte or plain HTML in a few minutes.',
   theming: 'Theme HarborKit with CSS variables or setTheme(): colours, dark mode, fonts, sizes, density, radius and shadows, with a live theme editor.',
   customizing: 'Change any HarborKit component: default props per component with customize(), CSS parts, slots, custom icons and your own components on the Hk base class.',
   animations: 'Turn animations on or off per component: entrance effects, ripples, springs and page transitions, respecting prefers-reduced-motion.',
@@ -54,7 +54,7 @@ const notFound = path.join(out, '404.html');
 const template = existsSync(notFound) ? readFileSync(notFound, 'utf8').replace(/\n  <meta name="robots" content="noindex">/, '') : readFileSync(path.join(out, 'index.html'), 'utf8');
 writeFileSync(notFound, template.replace('</head>', '  <meta name="robots" content="noindex">\n</head>'));
 const HOME_TITLE = 'HarborKit: free UI component library for React, Vue, Angular and HTML';
-const HOME_DESC = 'Free, fast MIT UI component library: 91 accessible web components with React wrappers and a virtualised data grid. Works in React, Vue, Angular, Svelte and plain HTML. No dependencies.';
+const HOME_DESC = 'Free, fast MIT UI component library: 95 accessible web components with React wrappers and a virtualised data grid. Works in React, Vue, Angular, Svelte and plain HTML. No dependencies.';
 
 /** One page: the built index.html with this route's head tags and static body. */
 function render({ route, title, desc, body, ld, type = 'article' }) {

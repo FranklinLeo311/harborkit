@@ -17,3 +17,4 @@ export * from './guide';
 export * from './more';
 export * from './icons';
 export * from './extra';
+export * from './app';

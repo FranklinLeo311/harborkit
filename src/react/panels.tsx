@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AGGREGATES, OPERATORS, isGroup, optionLabel, optionValue, readValue, isBlank, tableOf, toCsv, toJson, toMarkdown, toXlsx, type Column, type FilterGroup, type FilterRule, type GridStore } from '../core';
+import { AGGREGATES, OPERATORS, formatValue, isGroup, optionLabel, optionValue, readValue, isBlank, tableOf, toCsv, toJson, toMarkdown, toXlsx, type Column, type FilterGroup, type FilterRule, type GridStore } from '../core';
 import { Icon, Menu, useView } from './ui';
 
 export function save(data: BlobPart, name: string, type: string) {
@@ -30,15 +30,104 @@ export function printGrid(store: GridStore) {
 }
 
 export function ColumnsPanel() {
-  const { store, labels: L } = useView(), [q, setQ] = useState(''), hidden = new Set(store.state.hidden);
-  const list = store.orderedColumns().filter(c => c.hideable !== false && (c.title ?? c.key).toLowerCase().includes(q.toLowerCase()));
+  const { store, labels: L } = useView(), [q, setQ] = useState(''), [drag, setDrag] = useState<{ key: string; over?: string; after?: boolean } | null>(null), hidden = new Set(store.state.hidden), pins = store.state.pinned;
+  const all = store.orderedColumns().filter(c => c.hideable !== false), list = all.filter(c => (c.title ?? c.key).toLowerCase().includes(q.toLowerCase()));
+  const move = (key: string, by: number) => { const i = all.findIndex(c => c.key === key), t = all[i + by]; if (t && t.movable !== false) store.moveColumn(key, t.key, by > 0); };
+  const pinOf = (k: string) => (pins.left.includes(k) ? 'left' : pins.right.includes(k) ? 'right' : null);
   return (
-    <div className="hk-panel">
+    <div className="hk-panel hk-colpanel">
       <input className="hk-input" data-autofocus placeholder={L.findColumn} aria-label={L.findColumn} value={q} onChange={e => setQ(e.target.value)} />
-      <div className="hk-list">{list.map(c => <label key={c.key}><input type="checkbox" checked={!hidden.has(c.key)} onChange={e => store.hideColumn(c.key, !e.target.checked)} />{c.title ?? c.key}</label>)}</div>
-      <footer><button type="button" onClick={() => store.set({ hidden: [] })}>{L.showAll}</button><button type="button" onClick={() => store.set({ hidden: store.orderedColumns().filter(c => c.hideable !== false).map(c => c.key) })}>{L.hideAll}</button></footer>
+      <div className="hk-list" role="list" onDragOver={e => { if (!drag) return; const r = (e.target as Element).closest<HTMLElement>('[data-col]'); if (!r) return; e.preventDefault(); const b = r.getBoundingClientRect(); setDrag({ ...drag, over: r.dataset.col, after: e.clientY > b.top + b.height / 2 }); }}
+        onDrop={e => { e.preventDefault(); if (drag?.over && drag.over !== drag.key) store.moveColumn(drag.key, drag.over, !!drag.after); setDrag(null); }}>
+        {list.map(c => { const pin = pinOf(c.key), name = c.title ?? c.key; return (
+          <div key={c.key} role="listitem" data-col={c.key} className={`hk-colrow${drag?.over === c.key && drag.key !== c.key ? (drag.after ? ' hk-drop-after' : ' hk-drop-before') : ''}${drag?.key === c.key ? ' hk-dragging' : ''}`}
+            draggable={c.movable !== false && !q} onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.key); setDrag({ key: c.key }); }} onDragEnd={() => setDrag(null)}>
+            {c.movable !== false && !q ? <span className="hk-grip" aria-hidden="true"><Icon name="grip" /></span> : <i className="hk-grip" />}
+            <label><input type="checkbox" checked={!hidden.has(c.key)} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onChange={e => store.hideColumn(c.key, !e.target.checked)}
+              onKeyDown={e => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); move(c.key, e.key === 'ArrowUp' ? -1 : 1); requestAnimationFrame(() => (e.target as HTMLElement).focus()); } }} /><span>{name}</span></label>
+            {c.pinnable !== false && <span className="hk-pins-btns">
+              <button type="button" className="hk-btn hk-mini" aria-pressed={pin === 'left'} aria-label={`${L.pinLeft}: ${name}`} title={L.pinLeft} onClick={() => store.pinColumn(c.key, pin === 'left' ? null : 'left')}><Icon name="pinStart" size={14} /></button>
+              <button type="button" className="hk-btn hk-mini" aria-pressed={pin === 'right'} aria-label={`${L.pinRight}: ${name}`} title={L.pinRight} onClick={() => store.pinColumn(c.key, pin === 'right' ? null : 'right')}><Icon name="pinEnd" size={14} /></button>
+            </span>}
+          </div>
+        ); })}
+      </div>
+      <footer><span className="hk-count">{all.length - all.filter(c => hidden.has(c.key)).length}/{all.length}</span><span className="hk-grow" /><button type="button" onClick={() => store.set({ hidden: [] })}>{L.showAll}</button><button type="button" onClick={() => store.set({ hidden: all.map(c => c.key) })}>{L.hideAll}</button></footer>
     </div>
   );
+}
+
+type Cond = { op: string; value?: any };
+const needsValue = (op: string) => op !== 'empty' && op !== 'notEmpty';
+const filled = (c: Cond) => !needsValue(c.op) || (Array.isArray(c.value) ? c.value.some(v => !isBlank(v)) : !isBlank(c.value));
+/** True when a column's filter popup should open on the value checklist. */
+const prefersValues = (c: Column) => !!c.options || c.type === 'boolean' || c.type === 'select' || c.type === 'tags';
+
+/** The filter that a header's filter button opens: one or two conditions, or a checklist of values, applied together with Apply. */
+export function ColumnFilterPanel({ column: c, onDone }: { column: Column; onDone(): void }) {
+  const { store, labels: L } = useView(), cur = store.columnFilter(c.key);
+  const ops = OPERATORS[c.type ?? 'text'].filter(o => o !== 'anyOf' && o !== 'noneOf'), canCondition = c.type !== 'boolean' && ops.length > 2;
+  const facets = useMemo(() => store.opts.source ? (c.type === 'boolean' ? [{ value: 'true', label: L.yes, count: 0 }, { value: 'false', label: L.no, count: 0 }] : (c.options ?? []).map(o => ({ value: String(optionValue(o)), label: optionLabel(o), count: 0 }))) : store.facets(c.key), [store, c]);
+  const canValues = facets.length > 0 && c.type !== 'sparkline';
+  const fresh = (): Cond => ({ op: ops[0] });
+  const [tab, setTab] = useState<'condition' | 'values'>(() => cur?.op === 'anyOf' || cur?.op === 'noneOf' || (!cur && prefersValues(c)) || !canCondition ? (canValues ? 'values' : 'condition') : 'condition');
+  const [conds, setConds] = useState<Cond[]>(() => cur?.rules ? cur.rules.slice(0, 2).map((r: any) => ({ op: r.op, value: r.value })) : cur && cur.op !== 'anyOf' && cur.op !== 'noneOf' ? [{ op: cur.op, value: cur.value }] : [fresh()]);
+  const [join, setJoin] = useState<'and' | 'or'>(cur?.join ?? 'and');
+  const [picked, setPicked] = useState<Set<string>>(() => { const all = facets.map(f => f.value); if (cur?.op === 'anyOf') return new Set(cur.value.map(String)); if (cur?.op === 'noneOf') { const no = new Set(cur.value.map(String)); return new Set(all.filter(v => !no.has(v))); } return new Set(all); });
+  const [q, setQ] = useState(''), shown = facets.filter(f => f.label.toLowerCase().includes(q.toLowerCase())).slice(0, 500);
+  const put = (i: number, x: Partial<Cond>) => setConds(cs => { const n = (i < cs.length ? cs : [...cs, fresh()]).map((c2, k) => (k === i ? { ...c2, ...x } : c2)); if (!filled(n[0])) return [n[0]]; return n; });
+  const apply = () => {
+    if (tab === 'values') {
+      if (!picked.size) return;
+      store.setColumnFilter(c.key, picked.size === facets.length && !q ? null : { op: 'anyOf', value: [...picked] });
+    } else {
+      const ok = conds.filter(filled);
+      store.setColumnFilter(c.key, !ok.length ? null : ok.length === 1 ? { op: ok[0].op, value: ok[0].value } : { join, rules: ok.map(x => ({ key: c.key, op: x.op as any, value: x.value })) });
+    }
+    onDone();
+  };
+  const allShown = shown.length > 0 && shown.every(f => picked.has(f.value)), someShown = shown.some(f => picked.has(f.value));
+  const condRow = (x: Cond, i: number) => (
+    <div className="hk-cond" key={i}>
+      <select className="hk-input" aria-label={`${L.condition} ${i + 1}`} value={x.op} onChange={e => put(i, { op: e.target.value, value: undefined })}>{ops.map(o => <option key={o} value={o}>{L[`op_${o}` as keyof typeof L] ?? o}</option>)}</select>
+      <ValueInput column={c.type === 'tags' ? { ...c, type: 'text', options: undefined } : c} op={x.op} value={x.value} onChange={value => put(i, { value })} />
+    </div>
+  );
+  return (
+    <div className="hk-panel hk-colfilter" onKeyDown={e => { if (e.key === 'Enter' && (e.target as Element).tagName !== 'BUTTON') { e.preventDefault(); apply(); } }}>
+      {canCondition && canValues && <div className="hk-seg" role="tablist" aria-label={L.filterColumn}>{(['condition', 'values'] as const).map(k => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{k === 'condition' ? L.condition : L.valuesTab}</button>)}</div>}
+      {tab === 'condition' ? <div className="hk-conds">
+        {condRow(conds[0], 0)}
+        {filled(conds[0]) && <>
+          <div className="hk-seg hk-join" role="radiogroup" aria-label={`${L.and} / ${L.or}`}>{(['and', 'or'] as const).map(j => <button key={j} type="button" role="radio" aria-checked={join === j} onClick={() => setJoin(j)}>{j === 'and' ? L.and : L.or}</button>)}</div>
+          {condRow(conds[1] ?? fresh(), 1)}
+        </>}
+      </div> : <div className="hk-facets">
+        <input className="hk-input" data-autofocus placeholder={L.values} aria-label={L.values} value={q} onChange={e => setQ(e.target.value)} />
+        <label className="hk-all"><input type="checkbox" checked={allShown} ref={el => { if (el) el.indeterminate = !allShown && someShown; }} onChange={() => setPicked(p => { const n = new Set(p); for (const f of shown) if (allShown) n.delete(f.value); else n.add(f.value); return n; })} /><span>{L.selectAllValues}</span><small>{picked.size}/{facets.length}</small></label>
+        <div className="hk-list">{shown.map(f => (
+          <label key={f.value}><input type="checkbox" checked={picked.has(f.value)} onChange={e => setPicked(p => { const n = new Set(p); if (e.target.checked) n.add(f.value); else n.delete(f.value); return n; })} /><span>{f.label}</span>{f.count > 0 && <small>{f.count.toLocaleString()}</small>}</label>
+        ))}</div>
+      </div>}
+      <footer><button type="button" onClick={() => { store.setColumnFilter(c.key, null); onDone(); }}>{L.resetFilter}</button><span className="hk-grow" /><button type="button" className="hk-primary" disabled={tab === 'values' && !picked.size} onClick={apply}>{L.applyFilter}</button></footer>
+    </div>
+  );
+}
+
+/** One line of text for a filter rule or group, for the active filter chips. */
+export function describeFilter(store: GridStore, L: Record<string, string>, r: FilterRule | FilterGroup): string {
+  if (isGroup(r)) {
+    // A column's own conditions name the column once: "Total at least 400 and less than 450".
+    const one = r.rules.length > 1 && r.rules.every(x => !isGroup(x) && x.key === (r.rules[0] as FilterRule).key), title = one ? store.column((r.rules[0] as FilterRule).key)?.title ?? (r.rules[0] as FilterRule).key : '';
+    return r.rules.map((x, i) => { const t = describeFilter(store, L, x); return one && i && t.startsWith(title + ' ') ? t.slice(title.length + 1) : t; }).join(` ${(r.join === 'or' ? L.or : L.and).toLowerCase()} `);
+  }
+  const c = store.column(r.key), title = c?.title ?? r.key;
+  if (!c) return title;
+  const label = (v: any) => { if (isBlank(v)) return L.blank; const o = c.options?.find(o => String(optionValue(o)) === String(v)); return o ? optionLabel(o) : c.type === 'boolean' ? (String(v) === 'true' ? L.yes : L.no) : c.type === 'tags' ? String(v) : formatValue(c, c.type === 'number' ? Number(v) : v, {}); };
+  if (r.op === 'anyOf' || r.op === 'noneOf') { const v: any[] = r.value ?? [], list = v.slice(0, 3).map(label).join(', ') + (v.length > 3 ? ` +${v.length - 3} ${L.moreValues}` : ''); return r.op === 'anyOf' ? `${title}: ${list}` : `${title} ${L.op_noneOf} ${list}`; }
+  if (!needsValue(r.op)) return `${title} ${L[`op_${r.op}`]}`;
+  const v = r.op === 'between' && Array.isArray(r.value) ? `${label(r.value[0])} ${L.and.toLowerCase()} ${label(r.value[1])}` : label(r.value);
+  return `${title} ${L[`op_${r.op}`]} ${v}`;
 }
 
 /** Checklist of the distinct values in a column. */

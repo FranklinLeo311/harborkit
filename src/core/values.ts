@@ -1,7 +1,7 @@
 import type { Column, Option } from './types';
 
 export const readValue = (c: Column, row: any): any => (c.value ? c.value(row) : row[c.key]);
-export const isBlank = (v: any) => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v));
+export const isBlank = (v: any) => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v)) || (Array.isArray(v) && v.length === 0);
 
 /** Milliseconds for a Date, number or string. Plain YYYY-MM-DD is local time, not UTC. */
 export function toTime(v: any): number {
@@ -45,7 +45,8 @@ export function formatValue(c: Column, value: any, row: any): string {
       const o = c.options?.find(o => optionValue(o) === value);
       return o === undefined ? String(value) : optionLabel(o);
     }
-    default: return String(value);
+    case 'tags': return Array.isArray(value) ? value.map(v => { const o = c.options?.find(o => optionValue(o) === v); return o === undefined ? String(v) : optionLabel(o); }).join(', ') : String(value);
+    default: return Array.isArray(value) ? value.join(', ') : String(value);
   }
 }
 
@@ -60,6 +61,7 @@ export function parseText(c: Column, text: string, row: any): any {
       const o = c.options?.find(o => optionLabel(o).toLowerCase() === t.toLowerCase() || String(optionValue(o)) === t);
       return t === '' ? null : o === undefined ? t : optionValue(o);
     }
+    case 'tags': return t.split(/\s*[,;\n]\s*/).filter(Boolean).map(x => { const o = c.options?.find(o => optionLabel(o).toLowerCase() === x.toLowerCase() || String(optionValue(o)) === x); return o === undefined ? x : optionValue(o); });
     case 'date': {
       if (t === '') return null;
       const ms = toTime(t);

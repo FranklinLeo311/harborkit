@@ -3,6 +3,17 @@ import { ex, page } from './kit';
 const GRID_ROWS = `const origins = ['Kenya', 'Brazil', 'Peru', 'Ethiopia'], stages = ['Green', 'Roasting', 'Packed', 'Shipped'];
 const rows = Array.from({ length: 5000 }, (_, i) => ({ id: i + 1, lot: 'Lot ' + (i + 1), origin: origins[i % 4], stage: stages[(i * 7) % 4], kilos: (i * 37) % 900, due: '2027-01-' + String(1 + (i % 28)).padStart(2, '0') }));`;
 
+const ACTION_ROWS = `const names = ['Ada Okafor', 'Bo Lindqvist', 'Cy Moreau', 'Dara Singh', 'Eli Brandt', 'Fen Zhou'], states = ['Open', 'Roasting', 'Packed', 'Shipped'], beans = ['Kenya', 'Brazil', 'Peru', 'Ethiopia', 'Colombia'];
+let next = 1;
+const rows = Array.from({ length: 64 }, (_, i) => ({ id: next++, order: 'ORD-' + (1001 + i), customer: names[i % 6], status: states[(i * 5) % 4], total: 40 + ((i * 53) % 460), beans: beans.slice(i % 5, (i % 5) + 1 + (i % 3)), organic: i % 3 === 0 }));`;
+const ORDER_COLS = `[
+  { key: 'order', title: 'Order', width: 120 },
+  { key: 'customer', title: 'Customer', width: 150 },
+  { key: 'status', title: 'Status', type: 'select', options: states, tones: { Open: 'info', Roasting: 'warn', Packed: 'neutral', Shipped: 'good' }, width: 140 },
+  { key: 'total', title: 'Total', type: 'number', format: v => '$' + v.toFixed(2), width: 120 },
+  { key: 'beans', title: 'Beans', type: 'tags', width: 170 },
+]`;
+
 export const DISPLAY = [
   page('avatar', 'Data display', 'Avatar', ['hk-avatar'], 'user', 'A person or company shown as a picture, or as initials when there is no picture.', ['Use it next to names in lists, comments and headers.'], [
     ex('Initials and pictures', 'Initials come from `name`; `src` shows a picture and falls back to initials if it fails.', `
@@ -277,6 +288,77 @@ export const DISPLAY = [
 
         export default function Example() {
           return <DataGrid rows={rows} columns={columns} height={380} groupBar initialState={{ groupBy: ['origin'], summaries: { kilos: 'sum' } }} onRowsChange={(_, changes) => toast('Saved ' + changes.length + ' change')} />;
+        }` }),
+    ex('Toolbar, row and bulk actions', 'A `title` and `toolbarActions` make the header; `actions` adds a button column pinned to the end, with the rest in a More menu. `disabled` can give a reason, `confirm` asks first, and a returned promise shows a spinner. Select rows to swap the toolbar for `bulkActions`. With a page size, the pager numbers the pages.', `<hk-grid id="grid-c"></hk-grid>`, {
+      wide: true,
+      js: `
+        ${ACTION_ROWS}
+        const ORDER_COLUMNS = ${ORDER_COLS};
+        const grid = root.querySelector('#grid-c'), wait = ms => new Promise(r => setTimeout(r, ms));
+        const draw = () => { grid.options = { ...grid.options, rows: [...rows] }; };
+        grid.options = {
+          rows, height: 470, checkboxes: true, title: 'Roast orders',
+          initialState: { pageSize: 10 }, pageSizes: [10, 25, 50],
+          toolbarActions: [
+            { label: 'Reload', icon: 'refresh', iconOnly: true, run: () => wait(600).then(() => ui.toast('Orders reloaded')) },
+            { label: 'Add order', icon: 'plus', tone: 'primary', run: () => { rows.unshift({ id: next++, order: 'ORD-' + (2000 + next), customer: 'New customer', status: 'Open', total: 0, beans: ['Kenya'] }); draw(); } },
+          ],
+          actions: [
+            { label: 'View', icon: 'eye', run: r => ui.toast('Opened ' + r.order) },
+            { label: 'Edit', icon: 'edit', disabled: r => r.status === 'Shipped' && 'Shipped orders cannot change', run: r => ui.toast('Editing ' + r.order) },
+            { label: 'Duplicate', icon: 'copy', placement: 'menu', run: r => { rows.unshift({ ...r, id: next++, order: r.order + '-copy' }); draw(); } },
+            { label: 'Mark shipped', icon: 'check', placement: 'menu', hidden: r => r.status === 'Shipped', run: r => wait(800).then(() => { r.status = 'Shipped'; draw(); }) },
+            { label: 'Delete', icon: 'trash', tone: 'danger', placement: 'menu', confirm: r => 'Delete ' + r.order + '? This cannot be undone.', run: r => { rows.splice(rows.indexOf(r), 1); draw(); } },
+          ],
+          bulkActions: [
+            { label: 'Mark shipped', icon: 'check', run: (list, { clearSelection }) => { list.forEach(r => (r.status = 'Shipped')); clearSelection(); draw(); } },
+            { label: 'Delete', icon: 'trash', tone: 'danger', confirm: list => 'Delete ' + list.length + ' orders?', run: (list, { clearSelection }) => { for (const r of list) rows.splice(rows.indexOf(r), 1); clearSelection(); draw(); } },
+          ],
+          columns: ORDER_COLUMNS,
+        };`,
+      react: `
+        import { useState } from 'react';
+        import { DataGrid, type Column, type RowAction, type BulkAction } from 'harborkit/grid/react';
+        import { toast } from 'harborkit/react';
+        import 'harborkit/styles.css';
+
+        ${ACTION_ROWS}
+        type Order = (typeof rows)[number];
+        const columns: Column<Order>[] = ${ORDER_COLS};
+
+        export default function Example() {
+          const [list, setList] = useState(rows);
+          const actions: RowAction<Order>[] = [
+            { label: 'View', icon: 'eye', run: r => { toast('Opened ' + r.order); } },
+            { label: 'Edit', icon: 'edit', disabled: r => r.status === 'Shipped' && 'Shipped orders cannot change', run: r => { toast('Editing ' + r.order); } },
+            { label: 'Delete', icon: 'trash', tone: 'danger', placement: 'menu', confirm: r => 'Delete ' + r.order + '?', run: r => setList(l => l.filter(x => x !== r)) },
+          ];
+          const bulkActions: BulkAction<Order>[] = [
+            { label: 'Delete', icon: 'trash', tone: 'danger', confirm: l => 'Delete ' + l.length + ' orders?', run: (l, api) => { setList(all => all.filter(x => !l.includes(x))); api.clearSelection(); } },
+          ];
+          return <DataGrid rows={list} columns={columns} height={470} checkboxes title="Roast orders" initialState={{ pageSize: 10 }} pageSizes={[10, 25, 50]}
+            toolbarActions={[{ label: 'Add order', icon: 'plus', tone: 'primary', run: () => setList(l => [{ id: Date.now(), order: 'ORD-NEW', customer: 'New customer', status: 'Open', total: 0, beans: ['Kenya'], organic: false }, ...l]) }]}
+            actions={actions} bulkActions={bulkActions} />;
+        }` }),
+    ex('Filter from the header', '`columnFilters` puts a filter button in every header. It opens two conditions joined by And or Or, or a checklist of values with counts, and nothing changes until Apply. Active filters show as chips: click one to change it, or remove it with ×. A `tags` column keeps lists on one line with a +N button.', `<hk-grid id="grid-d"></hk-grid>`, {
+      wide: true,
+      js: `
+        ${ACTION_ROWS}
+        const ORDER_COLUMNS = ${ORDER_COLS};
+        root.querySelector('#grid-d').options = {
+          rows, height: 440, columnFilters: true, initialState: { pageSize: 25 },
+          columns: [...ORDER_COLUMNS, { key: 'organic', title: 'Organic', type: 'boolean', width: 130 }],
+        };`,
+      react: `
+        import { DataGrid, type Column } from 'harborkit/grid/react';
+        import 'harborkit/styles.css';
+
+        ${ACTION_ROWS}
+        type Order = (typeof rows)[number];
+        const columns: Column<Order>[] = ${ORDER_COLS.replace(/\n\]$/, "\n  { key: 'organic', title: 'Organic', type: 'boolean', width: 130 },\n]")};
+
+        export default function Example() {
+          return <DataGrid rows={rows} columns={columns} height={440} columnFilters initialState={{ pageSize: 25 }} />;
         }` }),
   ], { keys: [['Arrow keys', 'Move between cells'], ['Enter or F2', 'Edit a cell'], ['Shift + arrows', 'Select a range'], ['Ctrl + C and Ctrl + V', 'Copy and paste'], ['Ctrl + Z', 'Undo'], ['Space', 'Select the row']] }),
 ];

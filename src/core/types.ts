@@ -1,5 +1,5 @@
 export type RowId = string | number;
-export type ColumnType = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'sparkline';
+export type ColumnType = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'sparkline' | 'tags';
 export type Option = string | { value: any; label: string };
 export type Density = 'compact' | 'standard' | 'comfortable';
 
@@ -57,7 +57,7 @@ export interface ColumnGroup { title: string; children: (string | ColumnGroup)[]
 
 export interface SortItem { key: string; desc?: boolean }
 export interface FilterRule { key: string; op: FilterOp; value?: any; id?: string }
-export interface FilterGroup { join: 'and' | 'or'; rules: (FilterRule | FilterGroup)[] }
+export interface FilterGroup { join: 'and' | 'or'; rules: (FilterRule | FilterGroup)[]; id?: string }
 export type FilterOp =
   | 'contains' | 'notContains' | 'equals' | 'notEquals' | 'startsWith' | 'endsWith' | 'matches'
   | 'gt' | 'gte' | 'lt' | 'lte' | 'between' | 'lastDays' | 'empty' | 'notEmpty' | 'anyOf' | 'noneOf';

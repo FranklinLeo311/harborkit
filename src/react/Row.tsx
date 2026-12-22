@@ -6,7 +6,12 @@ export interface RowProps {
   store: GridStore; d: DisplayRow; index: number; y: number; h: number; auto: boolean; layout: Layout; c0: number; c1: number;
   active: number; ranges: string; fill: number; edit: EditState | null; selected: boolean; open: boolean; detailOpen: boolean; busy: boolean; find: string; hit: string; merged: string;
   labels: Labels; detail?(row: any): ReactNode; uid: string; width: number; pinned?: boolean; rev: number;
+  /** Row action buttons and the More menu's actions. */
+  actions?(row: any): { inline: ActionLike[]; menu: ActionLike[] };
+  /** Keys of this row's actions that are running, joined by `|`. */
+  acting: string;
 }
+export interface ActionLike { key?: string; label: string; icon?: string; tone?: string; disabled?(row: any): boolean | string }
 const same = (a: RowProps, b: RowProps) => {
   for (const k in b) {
     if (k === 'd') {
@@ -87,6 +92,16 @@ export const Row = memo(function Row(p: RowProps) {
       const leaves = d.kind === 'group' ? d.node.leaves : null, on = leaves ? leaves.every(i => store.isSelected(store.idOf(store.rows[i]))) : p.selected;
       content = <input type="checkbox" tabIndex={-1} aria-label={T.selectRow} checked={on} disabled={row && !store.canSelect(row)} readOnly data-select ref={el => { if (el && leaves) el.indeterminate = !on && leaves.some(i => store.isSelected(store.idOf(store.rows[i]))); }} />;
     } else if (col.key === '__num') content = p.pinned ? null : store.display().pageStart + index + 1;
+    else if (col.key === '__actions') {
+      const acts = row && p.actions?.(row), running = p.acting ? p.acting.split('|') : [];
+      content = acts && <span className="hk-acts">
+        {acts.inline.map((a: ActionLike) => {
+          const k = a.key ?? a.label, off = a.disabled?.(row), working = running.includes(k);
+          return <button key={k} type="button" tabIndex={-1} data-act={k} className={`hk-act hk-tone-${a.tone ?? 'neutral'}${a.icon ? ' hk-act-icon' : ''}`} aria-label={a.label} title={typeof off === 'string' ? off : a.label} disabled={!!off} aria-busy={working || undefined}>{working ? <span className="hk-spin" /> : a.icon ? <Icon name={a.icon} /> : a.label}</button>;
+        })}
+        {acts.menu.length > 0 && <button type="button" tabIndex={-1} data-actmore className="hk-act hk-act-icon" aria-label={T.moreActions} title={T.moreActions} aria-haspopup="menu"><Icon name="dots" /></button>}
+      </span>;
+    }
     else if (col.key === '__drag') content = row && <span className="hk-grip" data-drag title={T.dragRow}><Icon name="grip" /></span>;
     else if (col.key === '__detail') content = row && <button type="button" tabIndex={-1} className={`hk-twist${p.detailOpen ? ' hk-open' : ''}`} aria-label={T.toggleDetail} aria-expanded={p.detailOpen} data-detail><Icon name="chevron" /></button>;
     else if (col.generated === 'group') {
@@ -106,6 +121,12 @@ export const Row = memo(function Row(p: RowProps) {
         if (p.hit === col.key) cls.push('hk-hit');
         if (col.render) content = col.render({ value, text, row, id: d.id, column: col });
         else if (col.type === 'sparkline' && Array.isArray(value)) content = <Spark values={value} kind={col.sparkline} />;
+        else if (col.type === 'tags' && Array.isArray(value)) {
+          const all = text ? text.split(', ') : [], tone = (i: number) => col.tones?.[String(value[i])];
+          // One line: the first value and a +N button that lists the rest. `wrap` shows every value.
+          content = col.wrap || p.auto ? <span className="hk-tags hk-tags-all">{all.map((x, i) => <span key={i} className={`hk-tag${tone(i) ? ` hk-tone-${tone(i)}` : ''}`}><Highlight text={x} find={p.find} /></span>)}</span>
+            : <span className="hk-tags">{all.length > 0 && <span className={`hk-tag${tone(0) ? ` hk-tone-${tone(0)}` : ''}`}><Highlight text={all[0]} find={p.find} /></span>}{all.length > 1 && <button type="button" tabIndex={-1} className="hk-more" data-tags title={all.join(', ')} aria-label={`${all.length - 1} ${T.moreValues}: ${all.slice(1).join(', ')}`}>+{all.length - 1}</button>}</span>;
+        }
         else if (col.type === 'boolean') content = isBlank(value) ? null : <span className={value ? 'hk-yes' : 'hk-no'} role="img" aria-label={value ? T.yes : T.no}>{value ? '✓' : '–'}</span>;
         else if (col.tones && text) content = <span className={`hk-badge hk-tone-${col.tones[String(value)] ?? 'neutral'}`}><span className="hk-text"><Highlight text={text} find={p.find} /></span></span>;
         else content = <span className="hk-text"><Highlight text={text} find={p.find} /></span>;
