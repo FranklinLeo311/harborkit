@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Static search-engine pages written by scripts/seo.mjs: own title, description, canonical and text;
 // the app then opens the same page on its hash route and removes the static copy.
 const SITE = 'http://localhost:5194';
-for (const [route, title] of [['components/button/', 'Button component for React, Vue, Angular and HTML'], ['docs/theming/', 'Theming'], ['components/', 'All 95 UI components']]) {
+for (const [route, title] of [['components/button/', 'Button component for React, Vue, Angular and HTML'], ['docs/theming/', 'Theming'], ['components/', 'All 97 UI components']]) {
   test(`seo page ${route}`, async ({ page, request }) => {
     const raw = await (await request.get(`${SITE}/${route}`)).text();
     expect(raw).toContain(`<title>${title}`);

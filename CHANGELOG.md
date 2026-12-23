@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- **Document review:** `<hk-doc-review>` (`harborkit/review`) shows a document beside the values read from it. Boxes on the page and fields are linked both ways; values with a low `confidence`, a `status` other than a match, or a missing `required` value ask for a check, and Enter goes from one to the next. Search, filters, groups, "Use the expected value", undo, zoom, turn, marking an area by hand (with a `read` function for your OCR), and a `finish` event that says who settled each value. Shows images; PDF files with your own copy of pdf.js. Takes the output of `toReviewFields()` from the harbormatch package.
+- **JSON viewer:** `<hk-json>` (`harborkit/json`) shows JSON of any size as a tree or text: only the rows in view are drawn, search covers the whole file, and it copies paths and values, filters to matches, sorts names and edits values. Reads JSON Lines, keeps every digit of very long whole numbers, and gives the line and column of a mistake. `parseJson`, `stringifyJson` and `jsonPath` are exported.
+- **Very long lists:** lists taller than browsers allow (over 8 million pixels, about 230,000 rows of a select) used to lose their last rows. They now scroll to the end.
+- React: `DocReview` and `JsonViewer`.
+
 ## 0.4.1
 
 - **Fix - drop-down lists looked complete when they were not:** `<hk-select>`, `<hk-autocomplete>` and `<hk-cascader>` lists were 280-300 px tall with 34 px rows, so 8 options showed with an empty strip below and no sign of more. On Windows the scrollbar stays hidden until hover, so the last options seemed missing. Lists are now 7.5 rows tall (half a row always peeks), and every scrolling list and pop-up (menus, time picker columns) shows a soft shadow at the edge while there is more to scroll. Source exports `CUE` (the scroll-shadow background) and `listHeight(row, rows)`.

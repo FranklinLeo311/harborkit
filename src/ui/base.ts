@@ -321,22 +321,35 @@ export function float(anchor: Element, pop: HTMLElement, o: { side?: Side; align
   return () => { ro.disconnect(); removeEventListener('scroll', place, true); removeEventListener('resize', place); document.removeEventListener('pointerdown', away, true); if (pop.isConnected && pop.matches(':popover-open')) pop.hidePopover(); };
 }
 
-/** Draws only the rows in view, so a list of 100,000 costs the same as a list of 10. Rows share one height. */
+/** Draws only the rows in view, so a list of 100,000 costs the same as a list of 10. Rows share one height.
+ *  Browsers limit how tall an element can be, so a very long list (over 8 million pixels) gets a shorter scroll area that is mapped to the real one. */
 export class VirtualRows {
-  private first = -1; private last = -1; private body = h('div', { style: 'position:relative', role: 'presentation' });
+  private first = -1; private last = -1; private body = h('div', { style: 'position:relative', role: 'presentation' }); private real = 0; private seen = 0;
   count = 0;
   constructor(private box: HTMLElement, public rowH: number, private draw: (i: number) => HTMLElement) {
     box.append(this.body); box.addEventListener('scroll', () => this.paint(), { passive: true }); new ResizeObserver(() => this.paint()).observe(box);
   }
-  set(count: number) { this.count = count; this.body.style.height = `${count * this.rowH}px`; this.first = -1; this.paint(); }
+  private get full() { return this.count * this.rowH; }
+  private get tall() { return this.full > VirtualRows.MAX; }
+  static MAX = 8e6;
+  set(count: number) { this.count = count; this.body.style.height = `${Math.min(this.full, VirtualRows.MAX)}px`; this.first = -1; if (this.tall) { this.real = Math.min(this.real, this.full - this.box.clientHeight); this.seen = this.box.scrollTop; } this.paint(); }
+  /** Pixels scrolled in the full-height list. */
+  private offset() {
+    const top = this.box.scrollTop; if (!this.tall) return this.real = this.seen = top;
+    const view = this.box.clientHeight, end = VirtualRows.MAX - view, far = this.full - view, by = top - this.seen; this.seen = top;
+    // Small moves (wheel, arrow keys) scroll by that many pixels; a dragged scrollbar jumps in proportion.
+    if (by) this.real = top <= 0 ? 0 : top >= end - 1 ? far : Math.abs(by) <= view * 1.5 ? this.real + by : (top / end) * far;
+    return this.real = Math.max(0, Math.min(far, this.real));
+  }
   paint() {
-    const a = Math.max(0, Math.floor(this.box.scrollTop / this.rowH) - 3), b = Math.min(this.count - 1, Math.ceil((this.box.scrollTop + this.box.clientHeight) / this.rowH) + 3);
-    if (a === this.first && b === this.last) return;
+    const y = this.offset(), a = Math.max(0, Math.floor(y / this.rowH) - 3), b = Math.min(this.count - 1, Math.ceil((y + this.box.clientHeight) / this.rowH) + 3), shift = this.tall ? this.box.scrollTop - y : 0;
+    if (a === this.first && b === this.last && !this.tall) return;
     this.first = a; this.last = b; const rows: HTMLElement[] = [];
-    for (let i = a; i <= b; i++) { const r = this.draw(i); r.style.cssText += `;position:absolute;inset-inline:0;top:${i * this.rowH}px;height:${this.rowH}px`; rows.push(r); }
+    for (let i = a; i <= b; i++) { const r = this.draw(i); r.style.cssText += `;position:absolute;inset-inline:0;top:${i * this.rowH + shift}px;height:${this.rowH}px`; rows.push(r); }
     this.body.replaceChildren(...rows);
   }
-  show(i: number) { const y = i * this.rowH, b = this.box; if (y < b.scrollTop) b.scrollTop = y; else if (y + this.rowH > b.scrollTop + b.clientHeight) b.scrollTop = y + this.rowH - b.clientHeight; this.paint(); }
+  private to(y: number) { if (this.tall) { const view = this.box.clientHeight, far = this.full - view; this.real = Math.max(0, Math.min(far, y)); this.box.scrollTop = (this.real / far) * (VirtualRows.MAX - view); this.seen = this.box.scrollTop; } else this.box.scrollTop = y; }
+  show(i: number) { const y = i * this.rowH, b = this.box, at = this.offset(); if (y < at) this.to(y); else if (y + this.rowH > at + b.clientHeight) this.to(y + this.rowH - b.clientHeight); this.paint(); }
 }
 
 // ---- form fields ---------------------------------------------------------

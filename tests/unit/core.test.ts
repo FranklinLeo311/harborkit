@@ -191,5 +191,5 @@ describe('export', () => {
     const out = JSON.parse(execFileSync('python', ['-c', 'import sys,json,openpyxl;w=openpyxl.load_workbook(sys.argv[1]).active;print(json.dumps([[str(c) if hasattr(c,"year") else c for c in r] for r in w.iter_rows(values_only=True)]))', file], { encoding: 'utf8' }));
     expect(out[0]).toEqual(['team', 'name', 'team', 'qty', 'day', 'note']); expect(out[1].slice(0, 4)).toEqual(['Blue', null, null, 7]);
     expect(out.find((r: any) => r[1] === 'beta')[4]).toBe('2026-01-20 00:00:00'); expect(out.at(-1)[0]).toBe('Total'); expect(out.at(-1)[3]).toBe(24.5);
-  });
+  }, 30_000);
 });

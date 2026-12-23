@@ -1,7 +1,7 @@
 {
   "name": "harborkit",
-  "version": "0.4.1",
-  "description": "Fast, free, MIT UI components for every framework: 95 standard web components, React wrappers, and a full data grid. Over 25,000 icons on demand from the harboricon package. No dependencies.",
+  "version": "0.5.0",
+  "description": "Fast, free, MIT UI components for every framework: 97 standard web components, React wrappers, and a full data grid. Over 25,000 icons on demand from the harboricon package. No dependencies.",
   "license": "MIT",
   "author": "Franklin",
   "homepage": "https://harborkit.vercel.app",
@@ -56,7 +56,9 @@
     "signature-pad",
     "image-cropper",
     "sortable",
-    "icon-picker"
+    "icon-picker",
+    "json-viewer",
+    "document-review"
   ],
   "type": "module",
   "sideEffects": [
@@ -178,6 +180,14 @@
     "./app": {
       "types": "./dist/ui/app.d.ts",
       "import": "./dist/ui/app.js"
+    },
+    "./json": {
+      "types": "./dist/ui/json.d.ts",
+      "import": "./dist/ui/json.js"
+    },
+    "./review": {
+      "types": "./dist/ui/review.d.ts",
+      "import": "./dist/ui/review.js"
     }
   },
   "types": "./dist/ui/index.d.ts",

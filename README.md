@@ -6,7 +6,7 @@
 
 **[Documentation and live examples](https://harborkit.vercel.app)** · [All components](https://harborkit.vercel.app/components) · [Playground](https://harborkit.vercel.app/playground) · [GitHub](https://github.com/FranklinLeo311/harborkit) · [npm](https://www.npmjs.com/package/harborkit)
 
-Free, MIT-licensed UI components: 95 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
+Free, MIT-licensed UI components: 97 elements, over 25,000 icons (from the `harboricon` package) and a full data grid. No paid tier and no dependencies to install. Written from scratch, with its own API and design.
 
 They are standard web components, so they work in React, Vue, Angular, Svelte and plain HTML, including pages made by Python, Java, PHP, .NET, Go, Ruby or Rust.
 
@@ -64,6 +64,8 @@ Events carry the new value in `event.detail`. Lists such as `options` and `items
 | `harborkit/form` | form: layout, checks, typed values, `finish` / `fail` |
 | `harborkit/guide` | popconfirm, tour |
 | `harborkit/more` | autocomplete, cascader, tree-select, mentions, qrcode, text (typography), countdown, ribbon, masonry, layout (app frame), affix, float-button, bottom-nav, command (palette), loading (overlay) |
+| `harborkit/json` | json: a viewer for JSON of any size with search, paths and editing |
+| `harborkit/review` | doc-review: check values read from a document beside its pages |
 | `harborkit/appearance` | appearance: a ready settings screen for the theme |
 | `harborkit/grid` | grid |
 
@@ -74,7 +76,7 @@ Every tag starts with `hk-`. `import 'harborkit'` loads all of them except the g
 | What you load | gzip |
 |---|---|
 | Select, or date, with everything it needs | 17 kB |
-| All 95 elements (charts and colour picker included) | 136 kB as a script tag, 145 kB as modules |
+| All 97 elements (charts and colour picker included) | 154 kB as a script tag, 177 kB as modules |
 | Theme for React Native (`harborkit/native`) | 1.5 kB |
 | Data grid for React | 39 kB |
 | Data grid for any page | 51 kB |
