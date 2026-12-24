@@ -28,5 +28,5 @@ export default defineConfig({
   plugins: [api()],
   server: { port: 5193, strictPort: true },
   preview: { port: 5194, strictPort: true },
-  build: { outDir: resolve(root, 'site-dist'), emptyOutDir: true, chunkSizeWarningLimit: 1200 },
+  build: { outDir: resolve(root, 'site-dist'), emptyOutDir: true, /* keeps light-dark() as written: the rewritten form lost the code colours */ cssTarget: ['chrome123', 'firefox120', 'safari17.5'], chunkSizeWarningLimit: 1200 },
 });

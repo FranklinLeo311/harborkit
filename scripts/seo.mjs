@@ -28,6 +28,8 @@ const BING_VERIFY = process.env.HK_BING_VERIFY ?? '';
 const api = buildApi(root);
 const bundled = await build({ entryPoints: [path.join(root, 'site/content/index.ts')], bundle: true, write: false, format: 'esm', platform: 'node' });
 const { PAGES, GROUPS } = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'));
+const queries = await build({ entryPoints: [path.join(root, 'site/content/queries.ts')], bundle: true, format: 'esm', write: false });
+const { SAMPLES } = await import('data:text/javascript;base64,' + Buffer.from(queries.outputFiles[0].text).toString('base64'));
 // The guide list lives in site/docs.ts, which needs a browser; read the ids and titles from its source.
 const DOCS = [...readFileSync(path.join(root, 'site/docs.ts'), 'utf8').matchAll(/\{ id: '([\w-]+)', title: '([^']+)'/g)].map(m => ({ id: m[1], title: m[2] }));
 const DOC_TEXT = {
@@ -89,7 +91,7 @@ const crumbs = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map((
 const install = `<h2>Install</h2><pre><code>npm install harborkit</code></pre><pre><code>&lt;script src="https://unpkg.com/harborkit/dist/harborkit.js"&gt;&lt;/script&gt;</code></pre>`;
 function footer() {
   return `<nav aria-label="All pages"><h2>Components</h2>${GROUPS.map(g => `<h3>${esc(g)}</h3><ul>${PAGES.filter(p => p.group === g).map(p => `<li>${link(`components/${p.id}`, p.title)}</li>`).join('')}</ul>`).join('')}
-<h2>Guides</h2><ul>${DOCS.map(d => `<li>${link(`docs/${d.id}`, d.title)}</li>`).join('')}<li>${link('playground', 'Playground')}</li></ul>
+<h2>Guides</h2><ul>${DOCS.map(d => `<li>${link(`docs/${d.id}`, d.title)}</li>`).join('')}<li>${link('playground', 'Playground')}</li><li>${link('harborquery', 'HarborQuery: SQL and MongoDB query converter')}</li></ul>
 <p>HarborKit ${esc(pkg.version)} · MIT licence · <a href="https://www.npmjs.com/package/harborkit">npm</a>${REPO ? ` · <a href="${REPO}">GitHub</a>` : ''}</p></nav>`;
 }
 const software = {
@@ -148,6 +150,11 @@ urls.push(render({
   route: 'playground', title: 'Playground: try HarborKit components live · HarborKit', desc: 'Edit HarborKit markup and see the components update live in the browser, then copy the code for HTML, React, Vue or Angular.',
   ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'HarborKit playground', url: url('playground') },
   body: '<h1>Playground</h1><p>Edit HarborKit markup and see the result live.</p>',
+}));
+urls.push(render({
+  route: 'harborquery', title: 'SQL to MongoDB, MySQL, PostgreSQL and Snowflake query converter · HarborQuery', desc: 'Free online query converter for SQL Server, MySQL, PostgreSQL, Snowflake and MongoDB, in every direction. Joins, grouping and window functions, in your browser.',
+  ld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'HarborQuery', url: url('harborquery'), applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  body: `<h1>Query converter</h1><p>Convert queries between SQL Server, MySQL, PostgreSQL, Snowflake and MongoDB, in every direction. It runs in your browser: your query is not sent anywhere and not executed.</p><h2>Samples</h2>${SAMPLES.map(s => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><pre><code>${esc(s.code)}</code></pre>`).join('')}<h2>Install</h2><pre><code>npm install harborquery</code></pre>`,
 }));
 
 const today = new Date().toISOString().slice(0, 10);

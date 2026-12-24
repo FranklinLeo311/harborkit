@@ -8,6 +8,7 @@ import { GROUPS, PAGES } from './content';
 import { closeCustomize, componentPage, type Toc } from './component';
 import { DOCS, docPage, home, overview } from './docs';
 import { playground } from './playground';
+import { queryPage } from './query';
 import { reduced } from './util';
 import { paletteSwitcher } from './palette';
 import { enter } from './motion';
@@ -20,12 +21,12 @@ import api from 'virtual:api';
 const $ = <T = any>(q: string) => document.querySelector(q) as T;
 
 // ---- shell -------------------------------------------------------------------
-const NAV_LINKS = [['Docs', '#/docs/getting-started', 'docs'], ['Components', '#/components', 'components'], ['Theming', '#/docs/theming', 'theming'], ['Playground', '#/playground', 'playground']];
+const NAV_LINKS = [['Docs', '#/docs/getting-started', 'docs'], ['Components', '#/components', 'components'], ['Theming', '#/docs/theming', 'theming'], ['Playground', '#/playground', 'playground'], ['HarborQuery', '#/harborquery', 'harborquery']];
 // Search engines get static pages at /components/<id> (scripts/seo.mjs); the app itself routes on the hash.
 // Opened at such a path, switch to the same page's hash route and drop the static copy.
 {
   const p = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
-  if (!location.hash && /^\/(components|docs|playground)(\/|$)/.test(p)) history.replaceState(null, '', '/#' + p + location.search);
+  if (!location.hash && /^\/(components|docs|playground|harborquery)(\/|$)/.test(p)) history.replaceState(null, '', '/#' + p + location.search);
   document.getElementById('seo')?.remove();
 }
 const shell = document.createElement('template');
@@ -82,6 +83,7 @@ const GROUP_ICONS: Record<string, string> = { General: 'star', Layout: 'layers',
 const items = [
   { label: 'Docs', group: true, icon: 'book', children: DOCS.map(d => ({ label: d.title, value: `docs/${d.id}`, href: `#/docs/${d.id}`, icon: d.icon })) },
   { label: 'Components', group: true, icon: 'grid', children: [{ label: 'Overview', value: 'components', href: '#/components', icon: 'grid' }, { label: 'Playground', value: 'playground', href: '#/playground', icon: 'code' }] },
+  { label: 'Tools', group: true, icon: 'code', children: [{ label: 'Query converter', value: 'harborquery', href: '#/harborquery', icon: 'rotate' }] },
   ...GROUPS.map(g => ({ label: g, group: true, icon: GROUP_ICONS[g] ?? 'folder', children: PAGES.filter(p => p.group === g).map(p => ({ label: p.title, value: `components/${p.id}`, href: `#/components/${p.id}`, icon: p.icon })) })),
 ];
 for (const n of navs) n.items = items;
@@ -101,7 +103,7 @@ navs[1].addEventListener('change', () => { drawer.open = false; });
 $('#site-menu').addEventListener('click', () => { drawer.open = true; });
 search.options = [
   ...DOCS.map(d => ({ value: `#/docs/${d.id}`, label: d.title, group: 'Guides' })),
-  { value: '#/components', label: 'All components', group: 'Guides' }, { value: '#/playground', label: 'Playground', group: 'Guides' },
+  { value: '#/components', label: 'All components', group: 'Guides' }, { value: '#/playground', label: 'Playground', group: 'Guides' }, { value: '#/harborquery', label: 'HarborQuery: SQL and MongoDB query converter', group: 'Tools' },
   ...PAGES.map(p => ({ value: `#/components/${p.id}`, label: p.title, group: p.group, note: p.tags[0] ? `<${p.tags[0]}>` : p.fn?.map(f => `${f}()`).join(', ') })),
   ...PAGES.flatMap(p => p.examples.map(x => ({ value: `#/components/${p.id}/${x.id}`, label: `${p.title}: ${x.title}`, group: 'Examples' }))),
 ];
@@ -127,13 +129,14 @@ function route() {
   else if (parts[0] === 'components') { const p = PAGES.find(q => q.id === parts[1]); if (p) { page = componentPage(p, list); title = p.title; } }
   else if (parts[0] === 'docs') { page = docPage(parts[1] ?? 'getting-started', list); title = DOCS.find(d => d.id === parts[1])?.title ?? ''; }
   else if (parts[0] === 'playground') { page = playground(query); title = 'Playground'; kind = 'play'; key = 'playground'; lastPath = ''; }
+  else if (parts[0] === 'harborquery') { page = queryPage(query); title = 'HarborQuery: SQL and MongoDB query converter'; kind = 'wide'; key = 'harborquery'; if (query) lastPath = ''; }
   if (!page) { page = document.createElement('div'); page.innerHTML = `<hk-result code="404" tone="info" heading="This page is not here">It may have moved. Search above, or start from the home page.<hk-button slot="actions" href="#/">Home</hk-button><hk-button slot="actions" variant="outline" href="#/components">All components</hk-button></hk-result>`; title = 'Not found'; kind = 'wide'; list.length = 0; }
   document.body.dataset.kind = kind;
   main.replaceChildren(page); enter(page);
   document.title = title === 'HarborKit' ? 'HarborKit: free UI component library for React, Vue, Angular and HTML' : `${title} · HarborKit`;
   toc.items = list; toc.label = list.length ? 'On this page' : '';
   for (const n of navs) n.value = key;
-  document.querySelectorAll('.links a').forEach(a => { const k = (a as HTMLElement).dataset.k; const on = k === 'playground' ? kind === 'play' : k === 'theming' ? key === 'docs/theming' : k === 'docs' ? parts[0] === 'docs' && key !== 'docs/theming' : parts[0] === 'components'; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.links a').forEach(a => { const k = (a as HTMLElement).dataset.k; const on = k === 'harborquery' ? key === k : k === 'playground' ? kind === 'play' : k === 'theming' ? key === 'docs/theming' : k === 'docs' ? parts[0] === 'docs' && key !== 'docs/theming' : parts[0] === 'components'; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (section) requestAnimationFrame(() => jump(section));
   else { scrollTo({ top: 0 }); main.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
 }
